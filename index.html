@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#5b3a1e">
+<title>MiEstantería</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MiEstantería">
+<style>
+  :root{
+    --madera:#5b3a1e; --madera2:#7a5230; --papel:#fbf6ee; --tinta:#2a1d12;
+    --gris:#6d6259; --borde:#e3d6c3; --verde:#2e7d4f; --rojo:#b3261e; --ambar:#b26a00;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+       font-size:18px;background:var(--papel);color:var(--tinta);line-height:1.4}
+  header{background:var(--madera);color:#fff;padding:14px 16px;display:flex;
+         align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5}
+  header h1{margin:0;font-size:22px}
+  header button{background:transparent;color:#fff;border:1px solid #fff8;padding:6px 12px;
+                border-radius:8px;font-size:15px}
+  main{max-width:720px;margin:0 auto;padding:14px}
+  .oculto{display:none!important}
+  input,select,textarea{width:100%;font-size:18px;padding:12px;border:2px solid var(--borde);
+        border-radius:10px;background:#fff;color:var(--tinta)}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--madera2)}
+  label{display:block;font-weight:600;margin:12px 0 4px}
+  .btn{display:inline-block;border:none;border-radius:10px;padding:13px 18px;font-size:18px;
+       font-weight:600;background:var(--madera);color:#fff;cursor:pointer}
+  .btn.sec{background:#fff;color:var(--madera);border:2px solid var(--madera)}
+  .btn.peligro{background:var(--rojo)}
+  .ancho{width:100%}
+  .tarjeta{background:#fff;border:1px solid var(--borde);border-radius:14px;padding:16px;margin-bottom:12px}
+  /* Login */
+  #login{max-width:420px;margin:40px auto}
+  #login h2{margin-top:0}
+  .error{color:var(--rojo);margin-top:10px;font-size:16px}
+  .enlace{background:none;border:none;color:var(--madera2);text-decoration:underline;font-size:16px;padding:8px 0}
+  /* Filtros */
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px}
+  .chip{flex:0 0 auto;border:2px solid var(--borde);background:#fff;border-radius:999px;
+        padding:8px 14px;font-size:16px;color:var(--tinta)}
+  .chip.activo{background:var(--madera);border-color:var(--madera);color:#fff}
+  .contador{color:var(--gris);font-size:15px;margin:8px 2px}
+  /* Lista */
+  .item{display:flex;gap:12px;align-items:flex-start;cursor:pointer}
+  .icono{font-size:30px;line-height:1}
+  .item h3{margin:0 0 2px;font-size:19px}
+  .item .autor{color:var(--gris);font-size:16px}
+  .item .donde{margin-top:6px;font-size:16px}
+  .etq{display:inline-block;font-size:14px;padding:3px 9px;border-radius:999px;margin:6px 6px 0 0;font-weight:600}
+  .etq.prestado{background:#fde7e5;color:var(--rojo)}
+  .etq.leido{background:#e3f3e9;color:var(--verde)}
+  .etq.pendiente{background:#fff1da;color:var(--ambar)}
+  .vacio{text-align:center;color:var(--gris);padding:40px 10px}
+  /* Botón flotante */
+  #nuevo{position:fixed;right:18px;bottom:18px;width:64px;height:64px;border-radius:50%;
+         font-size:34px;padding:0;box-shadow:0 4px 12px #0004}
+  /* Formulario */
+  .fila{display:flex;gap:10px}
+  .fila > div{flex:1}
+  .acciones{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+  .acciones .btn{flex:1}
+  .menu{display:flex;flex-direction:column;gap:10px}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📚 MiEstantería</h1>
+  <button id="btnMenu" class="oculto">Menú</button>
+</header>
+
+<main>
+  <!-- ========== LOGIN ========== -->
+  <section id="login" class="tarjeta oculto">
+    <h2 id="tituloLogin">Entrar</h2>
+    <label for="email">Correo</label>
+    <input id="email" type="email" autocomplete="email">
+    <label for="pass">Contraseña</label>
+    <input id="pass" type="password" autocomplete="current-password">
+    <div class="acciones">
+      <button class="btn ancho" id="btnEntrar">Entrar</button>
+    </div>
+    <button class="enlace" id="btnCambiarModo">¿No tienes cuenta? Crear una</button><br>
+    <button class="enlace" id="btnOlvido">He olvidado la contraseña</button>
+    <div class="error" id="errLogin"></div>
+  </section>
+
+  <!-- ========== LISTA ========== -->
+  <section id="vistaLista" class="oculto">
+    <input id="buscar" type="search" placeholder="🔎 Buscar título, autor o sitio…">
+    <div class="chips" id="chips"></div>
+    <div class="contador" id="contador"></div>
+    <div id="lista"></div>
+  </section>
+
+  <!-- ========== FORMULARIO ========== -->
+  <section id="vistaForm" class="tarjeta oculto">
+    <h2 id="tituloForm" style="margin-top:0">Nuevo</h2>
+
+    <label for="fTipo">Tipo</label>
+    <select id="fTipo">
+      <option value="libro">📖 Libro</option>
+      <option value="cd">💿 CD</option>
+      <option value="vinilo">🎵 Vinilo</option>
+      <option value="otro">📦 Otro (DVD, cómic, revista…)</option>
+    </select>
+
+    <label for="fTitulo">Título *</label>
+    <input id="fTitulo" autocomplete="off">
+
+    <label for="fAutor">Autor / Artista</label>
+    <input id="fAutor" list="lstAutores" autocomplete="off">
+
+    <label for="fGenero">Género</label>
+    <input id="fGenero" list="lstGeneros" autocomplete="off" placeholder="Novela, jazz, historia…">
+
+    <label for="fUbicacion">¿Dónde está?</label>
+    <input id="fUbicacion" list="lstUbicaciones" autocomplete="off" placeholder="Salón – estantería 2, balda de arriba">
+
+    <label for="fEstado">Estado</label>
+    <select id="fEstado">
+      <option value="">—</option>
+      <option value="leido">✔ Leído / escuchado</option>
+      <option value="pendiente">⏳ Pendiente</option>
+    </select>
+
+    <label for="fPrestado">Prestado a (vacío si está en casa)</label>
+    <div class="fila">
+      <div><input id="fPrestado" list="lstPersonas" autocomplete="off" placeholder="Nombre"></div>
+      <div><input id="fFechaPrestamo" type="date"></div>
+    </div>
+
+    <label for="fNotas">Notas</label>
+    <textarea id="fNotas" rows="3"></textarea>
+
+    <div class="acciones">
+      <button class="btn sec" id="btnCancelar">Cancelar</button>
+      <button class="btn" id="btnGuardar">Guardar</button>
+    </div>
+    <div class="acciones">
+      <button class="btn peligro oculto" id="btnBorrar">Borrar</button>
+    </div>
+  </section>
+
+  <!-- ========== MENÚ ========== -->
+  <section id="vistaMenu" class="tarjeta oculto">
+    <h2 style="margin-top:0">Menú</h2>
+    <p class="contador" id="usuarioActual"></p>
+    <div class="menu">
+      <button class="btn sec" id="btnExportar">⬇ Descargar copia (JSON)</button>
+      <button class="btn sec" id="btnExportarCSV">⬇ Descargar lista para Excel (CSV)</button>
+      <button class="btn sec" id="btnImportar">⬆ Restaurar copia</button>
+      <input type="file" id="ficheroImportar" accept=".json" class="oculto">
+      <button class="btn sec" id="btnVolver">← Volver</button>
+      <button class="btn peligro" id="btnSalir">Cerrar sesión</button>
+    </div>
+  </section>
+
+  <datalist id="lstAutores"></datalist>
+  <datalist id="lstGeneros"></datalist>
+  <datalist id="lstUbicaciones"></datalist>
+  <datalist id="lstPersonas"></datalist>
+</main>
+
+<button class="btn oculto" id="nuevo" aria-label="Añadir">+</button>
+
+<script type="module">
+/* ===================================================================
+   1) PEGA AQUÍ LA CONFIGURACIÓN DE TU PROYECTO DE FIREBASE
+   =================================================================== */
+const firebaseConfig = {
+  apiKey: "PEGAR_AQUI",
+  authDomain: "PEGAR_AQUI.firebaseapp.com",
+  projectId: "PEGAR_AQUI",
+  storageBucket: "PEGAR_AQUI.appspot.com",
+  messagingSenderId: "PEGAR_AQUI",
+  appId: "PEGAR_AQUI"
+};
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword,
+         createUserWithEmailAndPassword, sendPasswordResetEmail, signOut }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { initializeFirestore, persistentLocalCache, collection, doc, addDoc,
+         updateDoc, deleteDoc, onSnapshot, serverTimestamp, writeBatch }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const app  = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+// Caché local: funciona sin cobertura y sincroniza al volver la conexión
+const db   = initializeFirestore(app, { localCache: persistentLocalCache() });
+
+const $ = id => document.getElementById(id);
+const ICONOS = { libro:"📖", cd:"💿", vinilo:"🎵", otro:"📦" };
+const FILTROS = [
+  ["todo","Todo"],["libro","📖 Libros"],["cd","💿 CDs"],["vinilo","🎵 Vinilos"],
+  ["otro","📦 Otros"],["prestado","🤝 Prestados"],["pendiente","⏳ Pendientes"]
+];
+
+let usuario = null, items = [], filtro = "todo", editando = null, cancelarEscucha = null;
+let modoRegistro = false;
+
+/* ---------------- Vistas ---------------- */
+function mostrar(vista){
+  ["login","vistaLista","vistaForm","vistaMenu"].forEach(v => $(v).classList.toggle("oculto", v!==vista));
+  $("nuevo").classList.toggle("oculto", vista!=="vistaLista");
+  $("btnMenu").classList.toggle("oculto", !usuario || vista==="vistaMenu");
+  window.scrollTo(0,0);
+}
+
+/* ---------------- Login ---------------- */
+function textoError(e){
+  const c = e.code || "";
+  if (c.includes("invalid-credential") || c.includes("wrong-password") || c.includes("user-not-found"))
+    return "Correo o contraseña incorrectos.";
+  if (c.includes("email-already-in-use")) return "Ese correo ya tiene cuenta. Pulsa «Entrar».";
+  if (c.includes("weak-password")) return "La contraseña debe tener al menos 6 caracteres.";
+  if (c.includes("invalid-email")) return "El correo no es válido.";
+  if (c.includes("network")) return "Sin conexión. Inténtalo de nuevo.";
+  return "Error: " + (e.message || c);
+}
+$("btnCambiarModo").onclick = () => {
+  modoRegistro = !modoRegistro;
+  $("tituloLogin").textContent = modoRegistro ? "Crear cuenta" : "Entrar";
+  $("btnEntrar").textContent   = modoRegistro ? "Crear cuenta" : "Entrar";
+  $("btnCambiarModo").textContent = modoRegistro ? "Ya tengo cuenta" : "¿No tienes cuenta? Crear una";
+  $("errLogin").textContent = "";
+};
+$("btnEntrar").onclick = async () => {
+  const email = $("email").value.trim(), pass = $("pass").value;
+  $("errLogin").textContent = "";
+  try {
+    if (modoRegistro) await createUserWithEmailAndPassword(auth, email, pass);
+    else await signInWithEmailAndPassword(auth, email, pass);
+  } catch(e){ $("errLogin").textContent = textoError(e); }
+};
+$("pass").addEventListener("keydown", e => { if (e.key==="Enter") $("btnEntrar").click(); });
+$("btnOlvido").onclick = async () => {
+  const email = $("email").value.trim();
+  if (!email){ $("errLogin").textContent = "Escribe primero tu correo arriba."; return; }
+  try { await sendPasswordResetEmail(auth, email);
+        $("errLogin").textContent = "Te hemos enviado un correo para cambiar la contraseña."; }
+  catch(e){ $("errLogin").textContent = textoError(e); }
+};
+
+onAuthStateChanged(auth, u => {
+  usuario = u;
+  if (cancelarEscucha){ cancelarEscucha(); cancelarEscucha = null; }
+  if (!u){ items = []; mostrar("login"); return; }
+  $("usuarioActual").textContent = "Sesión: " + u.email;
+  cancelarEscucha = onSnapshot(collection(db, "users", u.uid, "items"), snap => {
+    items = snap.docs.map(d => ({ id:d.id, ...d.data() }));
+    pintar(); rellenarSugerencias();
+  }, err => alert("No se pudieron cargar los datos: " + err.message));
+  mostrar("vistaLista");
+});
+
+/* ---------------- Lista ---------------- */
+function pintarChips(){
+  $("chips").innerHTML = "";
+  FILTROS.forEach(([clave, texto]) => {
+    const b = document.createElement("button");
+    b.className = "chip" + (filtro===clave ? " activo" : "");
+    b.textContent = texto;
+    b.onclick = () => { filtro = clave; pintar(); };
+    $("chips").appendChild(b);
+  });
+}
+const norm = s => (s||"").toString().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+
+function pintar(){
+  pintarChips();
+  const q = norm($("buscar").value);
+  let lista = items.filter(it => {
+    if (filtro==="prestado" && !it.prestadoA) return false;
+    if (filtro==="pendiente" && it.estado!=="pendiente") return false;
+    if (["libro","cd","vinilo","otro"].includes(filtro) && it.tipo!==filtro) return false;
+    if (!q) return true;
+    return norm([it.titulo,it.autor,it.genero,it.ubicacion,it.prestadoA,it.notas].join(" ")).includes(q);
+  });
+  lista.sort((a,b) => norm(a.titulo).localeCompare(norm(b.titulo), "es"));
+
+  $("contador").textContent = lista.length + (lista.length===1 ? " elemento" : " elementos")
+    + (lista.length!==items.length ? " de " + items.length : "");
+
+  const cont = $("lista");
+  cont.innerHTML = "";
+  if (!lista.length){
+    cont.innerHTML = `<div class="vacio">${items.length ? "No hay nada con ese filtro." :
+      "Todavía no hay nada.<br>Pulsa <b>+</b> para añadir el primer libro o disco."}</div>`;
+    return;
+  }
+  lista.forEach(it => {
+    const d = document.createElement("div");
+    d.className = "tarjeta item";
+    d.innerHTML = `
+      <div class="icono">${ICONOS[it.tipo]||"📦"}</div>
+      <div style="flex:1;min-width:0">
+        <h3></h3><div class="autor"></div>
+        <div class="donde"></div>
+        <div class="etqs"></div>
+      </div>`;
+    d.querySelector("h3").textContent = it.titulo;
+    d.querySelector(".autor").textContent = [it.autor, it.genero].filter(Boolean).join(" · ");
+    d.querySelector(".donde").textContent = it.ubicacion ? "📍 " + it.ubicacion : "📍 Sin ubicación";
+    const etqs = d.querySelector(".etqs");
+    if (it.prestadoA){
+      const dias = it.fechaPrestamo ? Math.floor((Date.now()-new Date(it.fechaPrestamo))/86400000) : null;
+      añadirEtq(etqs, "prestado", "🤝 Prestado a " + it.prestadoA + (dias!==null && dias>=0 ? ` (hace ${dias} días)` : ""));
+    }
+    if (it.estado==="leido") añadirEtq(etqs, "leido", "✔ Leído");
+    if (it.estado==="pendiente") añadirEtq(etqs, "pendiente", "⏳ Pendiente");
+    d.onclick = () => abrirForm(it);
+    cont.appendChild(d);
+  });
+}
+function añadirEtq(cont, clase, texto){
+  const s = document.createElement("span"); s.className = "etq " + clase; s.textContent = texto; cont.appendChild(s);
+}
+$("buscar").addEventListener("input", pintar);
+
+function rellenarSugerencias(){
+  const unico = campo => [...new Set(items.map(i => i[campo]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es"));
+  [["lstAutores","autor"],["lstGeneros","genero"],["lstUbicaciones","ubicacion"],["lstPersonas","prestadoA"]]
+    .forEach(([id,campo]) => {
+      $(id).innerHTML = "";
+      unico(campo).forEach(v => { const o = document.createElement("option"); o.value = v; $(id).appendChild(o); });
+    });
+}
+
+/* ---------------- Formulario ---------------- */
+const CAMPOS = { tipo:"fTipo", titulo:"fTitulo", autor:"fAutor", genero:"fGenero", ubicacion:"fUbicacion",
+                 estado:"fEstado", prestadoA:"fPrestado", fechaPrestamo:"fFechaPrestamo", notas:"fNotas" };
+
+function abrirForm(it){
+  editando = it || null;
+  $("tituloForm").textContent = it ? "Editar" : "Nuevo";
+  Object.entries(CAMPOS).forEach(([k,id]) => $(id).value = it ? (it[k]||"") : "");
+  if (!it) $("fTipo").value = ["libro","cd","vinilo","otro"].includes(filtro) ? filtro : "libro";
+  $("btnBorrar").classList.toggle("oculto", !it);
+  mostrar("vistaForm");
+  if (!it) $("fTitulo").focus();
+}
+$("nuevo").onclick = () => abrirForm(null);
+$("btnCancelar").onclick = () => mostrar("vistaLista");
+
+// Al escribir un nombre en "Prestado a", pone la fecha de hoy si está vacía
+$("fPrestado").addEventListener("change", () => {
+  if ($("fPrestado").value.trim() && !$("fFechaPrestamo").value)
+    $("fFechaPrestamo").value = new Date().toISOString().slice(0,10);
+  if (!$("fPrestado").value.trim()) $("fFechaPrestamo").value = "";
+});
+
+$("btnGuardar").onclick = async () => {
+  const datos = {};
+  Object.entries(CAMPOS).forEach(([k,id]) => datos[k] = $(id).value.trim());
+  if (!datos.titulo){ alert("Escribe al menos el título."); $("fTitulo").focus(); return; }
+  if (!datos.prestadoA) datos.fechaPrestamo = "";
+  datos.actualizado = serverTimestamp();
+  const col = collection(db, "users", usuario.uid, "items");
+  // No esperamos a la red: con la caché local se guarda al instante aunque no haya cobertura
+  if (editando) updateDoc(doc(col, editando.id), datos).catch(e => alert("Error al guardar: " + e.message));
+  else addDoc(col, { ...datos, creado: serverTimestamp() }).catch(e => alert("Error al guardar: " + e.message));
+  mostrar("vistaLista");
+};
+
+$("btnBorrar").onclick = () => {
+  if (!editando || !confirm(`¿Borrar «${editando.titulo}»?`)) return;
+  deleteDoc(doc(db, "users", usuario.uid, "items", editando.id)).catch(e => alert("Error al borrar: " + e.message));
+  mostrar("vistaLista");
+};
+
+/* ---------------- Menú: copias ---------------- */
+$("btnMenu").onclick = () => mostrar("vistaMenu");
+$("btnVolver").onclick = () => mostrar("vistaLista");
+$("btnSalir").onclick = () => signOut(auth);
+
+function descargar(nombre, contenido, tipo){
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([contenido], { type: tipo }));
+  a.download = nombre; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+const hoy = () => new Date().toISOString().slice(0,10);
+const limpio = it => { const o = {}; Object.keys(CAMPOS).forEach(k => o[k] = it[k]||""); return o; };
+
+$("btnExportar").onclick = () =>
+  descargar(`miestanteria-${hoy()}.json`, JSON.stringify(items.map(limpio), null, 2), "application/json");
+
+$("btnExportarCSV").onclick = () => {
+  const cab = ["Tipo","Título","Autor/Artista","Género","Ubicación","Estado","Prestado a","Fecha préstamo","Notas"];
+  const esc = v => `"${(v||"").toString().replace(/"/g,'""')}"`;
+  const filas = items.map(limpio).map(i => Object.keys(CAMPOS).map(k => esc(i[k])).join(";"));
+  descargar(`miestanteria-${hoy()}.csv`, "﻿" + [cab.map(esc).join(";"), ...filas].join("\r\n"), "text/csv");
+};
+
+$("btnImportar").onclick = () => $("ficheroImportar").click();
+$("ficheroImportar").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const datos = JSON.parse(await f.text());
+    if (!Array.isArray(datos)) throw new Error("Formato no válido");
+    if (!confirm(`Se añadirán ${datos.length} elementos a tu estantería. ¿Seguir?`)) return;
+    const col = collection(db, "users", usuario.uid, "items");
+    for (let i = 0; i < datos.length; i += 400){
+      const lote = writeBatch(db);
+      datos.slice(i, i+400).forEach(d => {
+        if (d && d.titulo) lote.set(doc(col), { ...limpio(d), creado: serverTimestamp(), actualizado: serverTimestamp() });
+      });
+      await lote.commit();
+    }
+    alert("Copia restaurada.");
+    mostrar("vistaLista");
+  } catch(err){ alert("No se pudo leer el archivo: " + err.message); }
+  e.target.value = "";
+};
+
+/* ---------------- Instalable (PWA) ---------------- */
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").catch(e => console.warn("SW no registrado:", e));
+}
+</script>
+</body>
+</html>
