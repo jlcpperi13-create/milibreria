@@ -174,15 +174,23 @@
 /* ===================================================================
    1) PEGA AQUÍ LA CONFIGURACIÓN DE TU PROYECTO DE FIREBASE
    =================================================================== */
+// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
 const firebaseConfig = {
-  apiKey: "PEGAR_AQUI",
-  authDomain: "PEGAR_AQUI.firebaseapp.com",
-  projectId: "PEGAR_AQUI",
-  storageBucket: "PEGAR_AQUI.appspot.com",
-  messagingSenderId: "PEGAR_AQUI",
-  appId: "PEGAR_AQUI"
+  apiKey: "AIzaSyAtFBdZ9Flbi0tGiBbjOR0Ai_LXkPNX8MA",
+  authDomain: "milibreria-3fbc4.firebaseapp.com",
+  projectId: "milibreria-3fbc4",
+  storageBucket: "milibreria-3fbc4.firebasestorage.app",
+  messagingSenderId: "70596218906",
+  appId: "1:70596218906:web:d193167cfbf2494e8641a3"
 };
 
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword,
          createUserWithEmailAndPassword, sendPasswordResetEmail, signOut }
