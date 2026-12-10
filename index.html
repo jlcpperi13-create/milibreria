@@ -337,6 +337,7 @@
     </div>
     <input id="fPortada" type="hidden">
     <input id="fIdioma" type="hidden">
+    <input id="fGoogleId" type="hidden">
 
     <label for="fDescripcion">Sinopsis</label>
     <textarea id="fDescripcion" rows="4"></textarea>
@@ -720,25 +721,29 @@ function pintarFicha(){
 
 // Trae de internet lo que falte: sinopsis, páginas e idioma de los libros, y canciones de los discos
 async function completarFicha(it){
-  if (!it.isbn) return;
   const musica = it.tipo==="cd" || it.tipo==="vinilo";
   if (!musica && !it.descripcion && !extraCache[it.id]){
     extraCache[it.id] = true;
-    $("fichaSinopsis").innerHTML = `<h4>Sinopsis</h4><p class="cargando-txt">Buscando información del libro…</p>`;
-    const d = await buscarLibro(it.isbn);
+    $("fichaSinopsis").innerHTML = `<h4>Sinopsis</h4><p class="cargando-txt">Buscando la sinopsis…</p>`;
+    const d = await buscarSinopsis(it);
     const cambios = {};
-    if (d){
-      if (d.descripcion) cambios.descripcion = d.descripcion;
-      if (d.paginas && !it.paginas) cambios.paginas = d.paginas;
-      if (d.idioma && !it.idioma) cambios.idioma = d.idioma;
-      if (d.genero && !it.genero) cambios.genero = d.genero;
-      if (d.portada && !it.portada) cambios.portada = d.portada;
-    }
-    if (Object.keys(cambios).length){
-      // Se guarda en la ficha para no tener que volver a buscarlo
-      updateDoc(doc(db, "users", usuario.uid, "items", it.id), cambios).catch(()=>{});
-    } else if (fichaId===it.id) $("fichaSinopsis").innerHTML = "";
+    if (d.descripcion) cambios.descripcion = d.descripcion;
+    if (d.googleId && !it.googleId) cambios.googleId = d.googleId;
+    if (d.paginas && !it.paginas) cambios.paginas = d.paginas;
+    if (d.idioma && !it.idioma) cambios.idioma = d.idioma;
+    if (d.genero && !it.genero) cambios.genero = d.genero;
+    if (d.portada && !it.portada) cambios.portada = d.portada;
+    // Se guarda en la ficha para no tener que volver a buscarlo
+    if (Object.keys(cambios).length) updateDoc(doc(db, "users", usuario.uid, "items", it.id), cambios).catch(()=>{});
+    if (d.descripcion && fichaId===it.id)
+      $("fichaSinopsis").innerHTML = `<h4>Sinopsis</h4><p>${escH(d.descripcion)}</p>`;
+    if (!d.descripcion && fichaId===it.id)
+      $("fichaSinopsis").innerHTML = `<h4>Sinopsis</h4><p class="cargando-txt">${googleSaturado
+        ? "Google Books no responde ahora mismo. Vuelve a abrir la ficha dentro de un rato."
+        : "No hay sinopsis publicada de este libro. Puedes escribirla tú en «Editar»."}</p>`;
+    if (!d.descripcion && googleSaturado) delete extraCache[it.id];   // reintentar la próxima vez
   }
+  if (!it.isbn) return;
   if (musica){
     if (!extraCache[it.id]) extraCache[it.id] = cancionesDisco(it.isbn);
     const canciones = await extraCache[it.id];
@@ -800,7 +805,8 @@ function rellenarSugerencias(){
 const CAMPOS = { tipo:"fTipo", titulo:"fTitulo", autor:"fAutor", genero:"fGenero", ubicacion:"fUbicacion",
                  estado:"fEstado", prestadoA:"fPrestado", fechaPrestamo:"fFechaPrestamo", notas:"fNotas",
                  isbn:"fIsbn", editorial:"fEditorial", anio:"fAnio", portada:"fPortada",
-                 paginas:"fPaginas", idioma:"fIdioma", descripcion:"fDescripcion" };
+                 paginas:"fPaginas", idioma:"fIdioma", descripcion:"fDescripcion",
+                 googleId:"fGoogleId" };
 
 function abrirForm(it){
   editando = it || null;
@@ -885,7 +891,8 @@ function datosGoogle(v){
            portada: https(v.imageLinks && (v.imageLinks.thumbnail || v.imageLinks.smallThumbnail)),
            descripcion: sinEtiquetas(v.description), paginas: v.pageCount ? String(v.pageCount) : "",
            idioma: v.language||"",
-           isbnEd: ((v.industryIdentifiers||[]).find(x => x.type==="ISBN_13")||{}).identifier || "" };
+           isbnEd: ((v.industryIdentifiers||[]).find(x => x.type==="ISBN_13")||{}).identifier || "",
+           googleId: v._id || "" };
 }
 let googleSaturado = false;
 async function google(q, max){
@@ -894,8 +901,55 @@ async function google(q, max){
     if (r.status===429 || r.status===403){ googleSaturado = true; return []; }
     if (!r.ok) return [];
     const g = await r.json();
-    return (g.items||[]).map(i => i.volumeInfo).filter(Boolean);
+    return (g.items||[]).filter(i => i.volumeInfo).map(i => ({ ...i.volumeInfo, _id: i.id }));
   } catch(e){ console.warn("Google Books:", e); return []; }
+}
+
+// La búsqueda de Google a veces trae la sinopsis recortada o vacía; la ficha del volumen la trae entera
+async function sinopsisGoogle(id){
+  if (!id) return "";
+  try {
+    const r = await fetch(`https://www.googleapis.com/books/v1/volumes/${id}`);
+    if (r.status===429 || r.status===403){ googleSaturado = true; return ""; }
+    if (!r.ok) return "";
+    const v = (await r.json()).volumeInfo || {};
+    return sinEtiquetas(v.description);
+  } catch(e){ return ""; }
+}
+async function sinopsisOpenLibrary(isbn, titulo, autor){
+  try {
+    const q = isbn ? `isbn=${isbn}` : `title=${encodeURIComponent(titulo)}` + (autor ? `&author=${encodeURIComponent(autor)}` : "");
+    const o = await pedirJSON(`https://openlibrary.org/search.json?${q}&limit=1&fields=key`);
+    const key = o.docs && o.docs[0] && o.docs[0].key;
+    if (!key) return "";
+    const w = await pedirJSON(`https://openlibrary.org${key}.json`);
+    const d = typeof w.description === "string" ? w.description : (w.description && w.description.value);
+    return sinEtiquetas(d);
+  } catch(e){ return ""; }
+}
+// Busca la sinopsis por todos los caminos posibles
+async function buscarSinopsis(it){
+  let d = await sinopsisGoogle(it.googleId);
+  if (d) return { descripcion: d };
+  let extra = {};
+  if (it.isbn){
+    const x = await buscarLibro(it.isbn);
+    if (x){
+      extra = x;
+      if (x.descripcion) return x;
+      d = await sinopsisGoogle(x.googleId);
+      if (d) return { ...x, descripcion: d };
+    }
+  }
+  if (it.titulo){   // por título y autor
+    const q = `intitle:${encodeURIComponent(it.titulo)}` + (it.autor ? `+inauthor:${encodeURIComponent(it.autor.split(",")[0])}` : "");
+    for (const v of await google(q, 3)){
+      d = sinEtiquetas(v.description) || await sinopsisGoogle(v._id);
+      if (d) return { ...extra, descripcion: d, googleId: v._id };
+    }
+  }
+  d = (it.isbn && await sinopsisOpenLibrary(it.isbn)) || (it.titulo && await sinopsisOpenLibrary("", it.titulo, it.autor));
+  return { ...extra, descripcion: d || "" };
 }
 
 async function buscarLibro(c){
@@ -904,6 +958,7 @@ async function buscarLibro(c){
   let v = (await google(`isbn:${c}`))[0] || (await google(c))[0];
   if (v){
     const d = datosGoogle(v);
+    if (!d.descripcion) d.descripcion = await sinopsisGoogle(d.googleId);
     if (!d.portada){
       const ol = `https://covers.openlibrary.org/b/isbn/${c}-M.jpg?default=false`;
       if (await probarImagen(ol)) d.portada = ol;
@@ -942,6 +997,7 @@ function rellenar(datos){
     .forEach(k => { if (datos[k]) $(CAMPOS[k]).value = datos[k]; });
   if (datos.genero && !$("fGenero").value) $("fGenero").value = datos.genero;
   if (datos.isbnEd && !$("fIsbn").value) $("fIsbn").value = datos.isbnEd;
+  if (datos.googleId) $("fGoogleId").value = datos.googleId;
   verPortada();
 }
 $("btnBuscarTitulo").onclick = async () => {
@@ -965,7 +1021,8 @@ $("btnBuscarTitulo").onclick = async () => {
     b.className = "opcion";
     b.innerHTML = (d.portada ? `<img src="${escH(d.portada)}" alt="">` : `<div class="sinfoto"></div>`) +
       `<span><b>${escH(d.titulo)}</b><br>${escH([d.autor, d.editorial, d.anio].filter(Boolean).join(" · "))}</span>`;
-    b.onclick = () => {
+    b.onclick = async () => {
+      if (!d.descripcion) d.descripcion = await sinopsisGoogle(d.googleId);
       rellenar(d); caja.innerHTML = "";
       aviso("ok", "Datos puestos. Revísalos, indica la ubicación y pulsa Guardar.");
       $("avisoBusqueda").scrollIntoView({ behavior:"smooth", block:"center" });
