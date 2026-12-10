@@ -442,7 +442,7 @@ const db   = initializeFirestore(app, { localCache: persistentLocalCache() });
 const $ = id => document.getElementById(id);
 const TIPOS = { libro:"Libro", cd:"CD", vinilo:"Vinilo", otro:"Otro" };
 const FILTROS = [
-  ["todo","Todo"],["libro","Libros"],["cd","CDs"],["vinilo","Vinilos"],
+  ["todo","Todo"],["libro","Libros"],["disco","Discos"],
   ["otro","Otros"],["prestado","Prestados"],["pendiente","Pendientes"]
 ];
 const POR_PAGINA = 60;
@@ -530,6 +530,7 @@ function contar(clave){
   if (clave==="todo") return items.length;
   if (clave==="prestado") return items.filter(i => i.prestadoA).length;
   if (clave==="pendiente") return items.filter(i => i.estado==="pendiente").length;
+  if (clave==="disco") return items.filter(i => i.tipo==="cd" || i.tipo==="vinilo").length;
   return items.filter(i => i.tipo===clave).length;
 }
 function pintarResumen(){
@@ -546,7 +547,7 @@ function pintarChips(){
   $("chips").innerHTML = "";
   FILTROS.forEach(([clave, texto]) => {
     const n = contar(clave);
-    if (n===0 && !["todo","libro"].includes(clave) && filtro!==clave) return;   // oculta filtros vacíos
+    if (n===0 && !["todo","libro","disco"].includes(clave) && filtro!==clave) return;   // oculta filtros vacíos
     const b = document.createElement("button");
     b.className = "chip" + (filtro===clave ? " activo" : "");
     b.innerHTML = `${texto}<span class="n">${fmt(n)}</span>`;
@@ -573,6 +574,7 @@ function filtrados(){
     if (filtro==="prestado" && !it.prestadoA) return false;
     if (filtro==="pendiente" && it.estado!=="pendiente") return false;
     if (TIPOS[filtro] && it.tipo!==filtro) return false;
+    if (filtro==="disco" && it.tipo!=="cd" && it.tipo!=="vinilo") return false;
     if (!palabras.length) return true;
     const texto = norm([it.titulo,it.autor,it.genero,it.ubicacion,it.prestadoA,it.notas,it.isbn,it.editorial,it.anio].join(" "));
     return palabras.every(p => texto.includes(p));
@@ -792,7 +794,7 @@ function abrirForm(it){
   editando = it || null;
   $("tituloForm").textContent = it ? "Editar entrada" : "Nueva entrada";
   Object.entries(CAMPOS).forEach(([k,id]) => $(id).value = it ? (it[k]||"") : "");
-  if (!it) $("fTipo").value = TIPOS[filtro] ? filtro : "libro";
+  if (!it) $("fTipo").value = filtro==="disco" ? "cd" : (TIPOS[filtro] ? filtro : "libro");
   $("btnBorrar").classList.toggle("oculto", !it);
   $("avisoBusqueda").classList.add("oculto");
   verPortada();

@@ -1,6 +1,6 @@
 // MiBiblioteca – service worker
 // Cambia el número de versión cada vez que subas cambios, para que los móviles cojan la nueva.
-const VERSION = "mibiblioteca-v6";
+const VERSION = "mibiblioteca-v7";
 const ARCHIVOS = ["./", "./index.html", "./manifest.json",
                   "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
 
