@@ -170,6 +170,24 @@
 
 <button class="btn oculto" id="nuevo" aria-label="Añadir">+</button>
 
+<!-- Si algo falla, lo enseña en pantalla en vez de quedarse en blanco -->
+<div id="cargando" style="text-align:center;padding:40px;color:#6d6259">Cargando…</div>
+<script>
+  function mostrarFallo(texto){
+    var c = document.getElementById("cargando");
+    c.style.color = "#b3261e";
+    c.innerHTML = "<b>Error al arrancar la app:</b><br><br>" + String(texto).replace(/</g,"&lt;") +
+                  "<br><br>Haz una captura y mándasela a quien te pasó la app.";
+  }
+  window.addEventListener("error", function(e){ mostrarFallo(e.message || e); });
+  window.addEventListener("unhandledrejection", function(e){ mostrarFallo(e.reason && e.reason.message || e.reason); });
+  setTimeout(function(){
+    var c = document.getElementById("cargando");
+    if (c && c.style.display !== "none" && c.textContent === "Cargando…")
+      mostrarFallo("La app no ha arrancado en 10 segundos. Revisa la conexión o que el index.html sea el correcto.");
+  }, 10000);
+</script>
+
 <script type="module">
 /* ===================================================================
    1) PEGA AQUÍ LA CONFIGURACIÓN DE TU PROYECTO DE FIREBASE
@@ -250,6 +268,7 @@ $("btnOlvido").onclick = async () => {
 };
 
 onAuthStateChanged(auth, u => {
+  $("cargando").style.display = "none";
   usuario = u;
   if (cancelarEscucha){ cancelarEscucha(); cancelarEscucha = null; }
   if (!u){ items = []; mostrar("login"); return; }
