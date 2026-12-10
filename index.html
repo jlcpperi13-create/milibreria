@@ -2,125 +2,282 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#5b3a1e">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0d0e">
 <title>MiEstantería</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="MiEstantería">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root{
-    --madera:#5b3a1e; --madera2:#7a5230; --papel:#fbf6ee; --tinta:#2a1d12;
-    --gris:#6d6259; --borde:#e3d6c3; --verde:#2e7d4f; --rojo:#b3261e; --ambar:#b26a00;
+    --fondo:#0d0d0e; --capa:#151517; --capa2:#1c1c1f; --linea:#2a2a2e; --linea2:#3a3a3f;
+    --texto:#ecebe7; --suave:#a3a19c; --tenue:#6f6d69;
+    --champan:#c8b48a; --champan2:#e2d3b1;
+    --rojo:#e08a80; --verde:#9cc5a8; --ambar:#d9b779;
+    --serif:"Cormorant Garamond", Georgia, "Times New Roman", serif;
+    --sans:Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
   *{box-sizing:border-box}
-  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-       font-size:18px;background:var(--papel);color:var(--tinta);line-height:1.4}
-  header{background:var(--madera);color:#fff;padding:14px 16px;display:flex;
-         align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5}
-  header h1{margin:0;font-size:22px}
-  header button{background:transparent;color:#fff;border:1px solid #fff8;padding:6px 12px;
-                border-radius:8px;font-size:15px}
-  main{max-width:720px;margin:0 auto;padding:14px}
+  html{background:var(--fondo)}
+  body{margin:0;font-family:var(--sans);font-size:18px;background:var(--fondo);color:var(--texto);
+       line-height:1.45;-webkit-font-smoothing:antialiased}
+  ::selection{background:var(--champan);color:#000}
   .oculto{display:none!important}
-  input,select,textarea{width:100%;font-size:18px;padding:12px;border:2px solid var(--borde);
-        border-radius:10px;background:#fff;color:var(--tinta)}
-  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--madera2)}
-  label{display:block;font-weight:600;margin:12px 0 4px}
-  .btn{display:inline-block;border:none;border-radius:10px;padding:13px 18px;font-size:18px;
-       font-weight:600;background:var(--madera);color:#fff;cursor:pointer}
-  .btn.sec{background:#fff;color:var(--madera);border:2px solid var(--madera)}
-  .btn.peligro{background:var(--rojo)}
+
+  /* ---------- Cabecera ---------- */
+  header{position:sticky;top:0;z-index:10;background:rgba(13,13,14,.92);backdrop-filter:blur(10px);
+         -webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--linea);
+         padding:14px 20px;padding-top:max(14px, env(safe-area-inset-top))}
+  .cab{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between}
+  .marca{font-family:var(--serif);font-weight:600;font-size:30px;letter-spacing:.5px;line-height:1}
+  .marca span{color:var(--champan)}
+  .lema{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--tenue);margin-top:5px}
+  .btn-cab{background:none;border:1px solid var(--linea2);color:var(--suave);border-radius:999px;
+           padding:8px 16px;font:500 15px var(--sans);letter-spacing:.5px;cursor:pointer}
+  .btn-cab:hover{color:var(--texto);border-color:var(--suave)}
+
+  main{max-width:1200px;margin:0 auto;padding:20px 20px 110px}
+
+  /* ---------- Controles ---------- */
+  input,select,textarea{width:100%;font:400 18px var(--sans);padding:13px 14px;color:var(--texto);
+        background:var(--capa);border:1px solid var(--linea);border-radius:10px;transition:border-color .2s}
+  input::placeholder,textarea::placeholder{color:var(--tenue)}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--champan)}
+  select{appearance:none;-webkit-appearance:none;cursor:pointer;
+         background-image:linear-gradient(45deg,transparent 50%,var(--suave) 50%),linear-gradient(135deg,var(--suave) 50%,transparent 50%);
+         background-position:calc(100% - 20px) 55%,calc(100% - 14px) 55%;background-size:6px 6px;background-repeat:no-repeat;padding-right:40px}
+  input[type=date]{color-scheme:dark}
+  label{display:block;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--suave);
+        margin:20px 0 7px;font-weight:500}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:10px;
+       padding:14px 20px;font:600 17px var(--sans);letter-spacing:.3px;cursor:pointer;
+       background:var(--texto);color:#0d0d0e;transition:opacity .2s, background .2s}
+  .btn:hover{opacity:.9}
+  .btn:disabled{opacity:.5}
+  .btn.sec{background:transparent;color:var(--texto);border:1px solid var(--linea2)}
+  .btn.sec:hover{border-color:var(--suave)}
+  .btn.oro{background:var(--champan);color:#0d0d0e}
+  .btn.peligro{background:transparent;color:var(--rojo);border:1px solid #5a3330}
   .ancho{width:100%}
-  .tarjeta{background:#fff;border:1px solid var(--borde);border-radius:14px;padding:16px;margin-bottom:12px}
-  /* Login */
-  #login{max-width:420px;margin:40px auto}
-  #login h2{margin-top:0}
-  .error{color:var(--rojo);margin-top:10px;font-size:16px}
-  .enlace{background:none;border:none;color:var(--madera2);text-decoration:underline;font-size:16px;padding:8px 0}
-  /* Filtros */
-  .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px}
-  .chip{flex:0 0 auto;border:2px solid var(--borde);background:#fff;border-radius:999px;
-        padding:8px 14px;font-size:16px;color:var(--tinta)}
-  .chip.activo{background:var(--madera);border-color:var(--madera);color:#fff}
-  .contador{color:var(--gris);font-size:15px;margin:8px 2px}
-  /* Lista */
-  .item{display:flex;gap:12px;align-items:flex-start;cursor:pointer}
-  .icono{font-size:30px;line-height:1}
-  .item h3{margin:0 0 2px;font-size:19px}
-  .item .autor{color:var(--gris);font-size:16px}
-  .item .donde{margin-top:6px;font-size:16px}
-  .etq{display:inline-block;font-size:14px;padding:3px 9px;border-radius:999px;margin:6px 6px 0 0;font-weight:600}
-  .etq.prestado{background:#fde7e5;color:var(--rojo)}
-  .etq.leido{background:#e3f3e9;color:var(--verde)}
-  .etq.pendiente{background:#fff1da;color:var(--ambar)}
-  .vacio{text-align:center;color:var(--gris);padding:40px 10px}
-  /* Botón flotante */
-  #nuevo{position:fixed;right:18px;bottom:18px;width:64px;height:64px;border-radius:50%;
-         font-size:34px;padding:0;box-shadow:0 4px 12px #0004}
-  /* Formulario */
-  .fila{display:flex;gap:10px}
-  .fila > div{flex:1}
-  .acciones{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+  .fila{display:flex;gap:12px}
+  .fila > div{flex:1;min-width:0}
+  .acciones{display:flex;gap:12px;margin-top:26px;flex-wrap:wrap}
   .acciones .btn{flex:1}
-  .menu{display:flex;flex-direction:column;gap:10px}
-  /* Portadas */
-  .portada{width:56px;height:80px;object-fit:cover;border-radius:6px;border:1px solid var(--borde);
-           background:#f3ebde;flex:0 0 auto}
-  #fPortadaVista{display:block;max-width:160px;max-height:230px;margin:10px auto 0;border-radius:8px;
-                 border:1px solid var(--borde)}
-  .escanear{width:100%;font-size:20px;padding:16px}
-  .aviso{margin-top:10px;padding:10px 12px;border-radius:10px;font-size:16px}
-  .aviso.ok{background:#e3f3e9;color:var(--verde)}
-  .aviso.mal{background:#fde7e5;color:var(--rojo)}
-  .aviso.info{background:#fff1da;color:var(--ambar)}
-  /* Escáner */
-  #escaner{position:fixed;inset:0;background:#000;z-index:50;display:flex;flex-direction:column}
-  #escaner video{flex:1;width:100%;object-fit:cover}
-  #escaner .marco{position:absolute;left:10%;right:10%;top:38%;height:22%;border:4px solid #fff;
-                  border-radius:12px;box-shadow:0 0 0 9999px #0007;pointer-events:none}
-  #escaner .pie{position:absolute;left:0;right:0;bottom:0;padding:18px;text-align:center;color:#fff}
-  #escaner .pie p{margin:0 0 12px;font-size:18px}
+  .panel{background:var(--capa);border:1px solid var(--linea);border-radius:16px;padding:24px}
+  .titulo-seccion{font-family:var(--serif);font-weight:500;font-size:34px;margin:0 0 4px;line-height:1.1}
+  .subtitulo{color:var(--tenue);font-size:15px;margin:0}
+
+  /* ---------- Login ---------- */
+  #login{max-width:440px;margin:50px auto 0;text-align:left}
+  #login .marca{font-size:46px;text-align:center}
+  #login .lema{text-align:center;margin-bottom:34px}
+  .error{color:var(--rojo);margin-top:14px;font-size:16px;min-height:1em}
+  .enlace{background:none;border:none;color:var(--suave);font:400 16px var(--sans);padding:10px 0;cursor:pointer;
+          text-decoration:underline;text-decoration-color:var(--linea2);text-underline-offset:4px}
+  .enlace:hover{color:var(--texto)}
+
+  /* ---------- Resumen y filtros ---------- */
+  .resumen{display:flex;gap:28px;flex-wrap:wrap;margin:4px 0 22px}
+  .cifra{font-family:var(--serif);font-size:38px;font-weight:500;line-height:1}
+  .cifra small{display:block;font-family:var(--sans);font-size:11px;letter-spacing:2.5px;text-transform:uppercase;
+               color:var(--tenue);margin-top:6px}
+  .barra{display:flex;gap:12px;align-items:center}
+  .barra .buscador{flex:1;position:relative}
+  .barra .buscador input{padding-left:46px}
+  .barra .buscador svg{position:absolute;left:15px;top:50%;transform:translateY(-50%);stroke:var(--tenue)}
+  .barra select{width:auto;min-width:170px}
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:16px 0 6px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto;border:1px solid var(--linea);background:transparent;border-radius:999px;
+        padding:9px 17px;font:500 15px var(--sans);color:var(--suave);cursor:pointer;letter-spacing:.3px}
+  .chip:hover{border-color:var(--linea2);color:var(--texto)}
+  .chip.activo{background:var(--texto);border-color:var(--texto);color:#0d0d0e}
+  .chip .n{opacity:.55;margin-left:6px;font-weight:400}
+  .contador{color:var(--tenue);font-size:14px;letter-spacing:.5px;margin:10px 2px 14px}
+
+  /* ---------- Lista ---------- */
+  #lista{display:grid;grid-template-columns:1fr;gap:10px}
+  @media (min-width:760px){ #lista{grid-template-columns:1fr 1fr} }
+  @media (min-width:1100px){ #lista{grid-template-columns:1fr 1fr 1fr} }
+  .item{display:flex;gap:16px;align-items:flex-start;cursor:pointer;background:var(--capa);
+        border:1px solid var(--linea);border-radius:14px;padding:14px;transition:border-color .2s, background .2s}
+  .item:hover{border-color:var(--linea2);background:var(--capa2)}
+  .portada{width:64px;height:96px;object-fit:cover;border-radius:4px;flex:0 0 auto;background:var(--capa2);
+           box-shadow:0 6px 16px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.06)}
+  .lomo{width:64px;height:96px;flex:0 0 auto;border-radius:4px;display:flex;align-items:center;justify-content:center;
+        font-family:var(--serif);font-size:30px;color:var(--champan);
+        background:linear-gradient(160deg,#26262a,#141416);box-shadow:0 6px 16px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.06)}
+  .lomo.disco{border-radius:50%;width:72px;height:72px;margin:12px 0;font-size:16px;
+              background:radial-gradient(circle,#2b2b2f 0 18%,#0e0e10 19% 100%)}
+  .datos{flex:1;min-width:0}
+  .item h3{margin:0 0 3px;font-family:var(--serif);font-weight:600;font-size:22px;line-height:1.15;
+           overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .item .autor{color:var(--suave);font-size:16px}
+  .item .meta{color:var(--tenue);font-size:14px;margin-top:2px}
+  .item .donde{margin-top:8px;font-size:15px;color:var(--texto);display:flex;align-items:center;gap:6px}
+  .item .donde svg{stroke:var(--champan);flex:0 0 auto}
+  .etq{display:inline-block;font-size:12px;letter-spacing:1px;text-transform:uppercase;padding:4px 10px;
+       border-radius:999px;margin:8px 6px 0 0;font-weight:600;border:1px solid}
+  .etq.prestado{color:var(--rojo);border-color:#5a3330}
+  .etq.leido{color:var(--verde);border-color:#34503d}
+  .etq.pendiente{color:var(--ambar);border-color:#5b4a2b}
+  .vacio{text-align:center;color:var(--tenue);padding:70px 10px;grid-column:1/-1}
+  .vacio .titulo-seccion{color:var(--texto);margin-bottom:10px}
+  #masResultados{display:block;margin:20px auto 0}
+
+  /* Botón flotante */
+  #nuevo{position:fixed;right:22px;bottom:max(22px, env(safe-area-inset-bottom));width:66px;height:66px;
+         border-radius:50%;padding:0;font-size:34px;font-weight:300;z-index:9;
+         background:var(--champan);color:#0d0d0e;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+
+  /* ---------- Formulario ---------- */
+  #vistaForm{max-width:720px;margin:0 auto}
+  .escanear{width:100%;padding:18px;font-size:18px;margin-top:22px}
+  .aviso{margin-top:14px;padding:12px 14px;border-radius:10px;font-size:16px;border:1px solid}
+  .aviso.ok{color:var(--verde);border-color:#34503d;background:#121a15}
+  .aviso.mal{color:var(--rojo);border-color:#5a3330;background:#1d1312}
+  .aviso.info{color:var(--ambar);border-color:#5b4a2b;background:#1b1710}
+  #fPortadaVista{display:block;max-width:170px;max-height:250px;margin:22px auto 0;border-radius:4px;
+                 box-shadow:0 14px 34px rgba(0,0,0,.7), inset 0 0 0 1px rgba(255,255,255,.06)}
+  .separador{height:1px;background:var(--linea);margin:28px 0 6px}
+
+  /* ---------- Ficha ---------- */
+  #vistaFicha{max-width:980px;margin:0 auto}
+  .volver{background:none;border:none;color:var(--suave);font:500 16px var(--sans);padding:6px 0 18px;cursor:pointer;
+          display:inline-flex;align-items:center;gap:8px}
+  .volver:hover{color:var(--texto)}
+  .ficha{display:grid;grid-template-columns:1fr;gap:28px}
+  @media (min-width:760px){ .ficha{grid-template-columns:280px 1fr;gap:44px} }
+  .ficha-portada{display:flex;justify-content:center;align-items:flex-start}
+  .ficha-portada img{width:100%;max-width:260px;border-radius:5px;
+                     box-shadow:0 24px 60px rgba(0,0,0,.8), inset 0 0 0 1px rgba(255,255,255,.06)}
+  .ficha-portada .lomo{width:220px;height:330px;font-size:110px}
+  .ficha-portada .lomo.disco{width:260px;height:260px;margin:0;font-size:0}
+  .ficha .tipo{font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--champan);margin-bottom:10px}
+  .ficha h2{font-family:var(--serif);font-weight:500;font-size:44px;line-height:1.05;margin:0 0 10px}
+  .ficha .autor-grande{font-family:var(--serif);font-style:italic;font-size:26px;color:var(--suave);margin-bottom:24px}
+  .ubicacion-grande{border:1px solid #4a4231;background:linear-gradient(135deg,#1b1812,#141416);border-radius:14px;
+                    padding:18px 20px;margin-bottom:22px;display:flex;gap:14px;align-items:center}
+  .ubicacion-grande svg{stroke:var(--champan);flex:0 0 auto}
+  .ubicacion-grande small{display:block;font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:var(--tenue)}
+  .ubicacion-grande b{font-family:var(--serif);font-weight:600;font-size:26px;line-height:1.15}
+  .prestamo-grande{border-color:#5a3330;background:linear-gradient(135deg,#1d1312,#141416)}
+  .prestamo-grande svg{stroke:var(--rojo)}
+  .datos-ficha{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--linea);border:1px solid var(--linea);
+               border-radius:14px;overflow:hidden;margin-bottom:22px}
+  .datos-ficha div{background:var(--capa);padding:14px 16px}
+  .datos-ficha div:last-child:nth-child(odd){grid-column:1/-1}
+  .datos-ficha small{display:block;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--tenue);margin-bottom:3px}
+  .datos-ficha span{font-size:17px}
+  .bloque-texto h4{font-size:12px;letter-spacing:2.5px;text-transform:uppercase;color:var(--tenue);font-weight:500;margin:26px 0 8px}
+  .bloque-texto p{margin:0;color:#d6d4cf;font-family:var(--serif);font-size:21px;line-height:1.5;white-space:pre-line}
+  .bloque-texto p.cargando-txt{font-family:var(--sans);font-size:15px;color:var(--tenue)}
+
+  /* ---------- Menú ---------- */
+  #vistaMenu{max-width:560px;margin:0 auto}
+  .menu{display:flex;flex-direction:column;gap:12px;margin-top:24px}
+  .menu .btn{justify-content:flex-start;padding:16px 18px}
+  .menu .btn small{display:block;font-weight:400;font-size:13px;color:var(--tenue);margin-top:2px}
+  .menu .btn .txt{text-align:left}
+  .grupo{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--tenue);margin:18px 0 0}
+
+  /* ---------- Escáner ---------- */
+  #escaner{position:fixed;inset:0;background:#000;z-index:50}
+  #escaner video{width:100%;height:100%;object-fit:cover}
+  #escaner .marco{position:absolute;left:10%;right:10%;top:38%;height:22%;border:2px solid var(--champan);
+                  border-radius:14px;box-shadow:0 0 0 9999px rgba(0,0,0,.6);pointer-events:none}
+  #escaner .pie{position:absolute;left:0;right:0;bottom:0;padding:24px 20px max(24px, env(safe-area-inset-bottom));
+                text-align:center;color:#fff}
+  #escaner .pie p{margin:0 0 16px;font-family:var(--serif);font-size:24px}
+
+  #cargando{text-align:center;padding:80px 20px;color:var(--tenue);font-family:var(--serif);font-size:24px}
 </style>
 </head>
 <body>
 
 <header>
-  <h1>📚 MiEstantería</h1>
-  <button id="btnMenu" class="oculto">Menú</button>
+  <div class="cab">
+    <div>
+      <div class="marca">Mi<span>Estantería</span></div>
+      <div class="lema">Biblioteca personal</div>
+    </div>
+    <button id="btnMenu" class="btn-cab oculto">Menú</button>
+  </div>
 </header>
 
 <main>
   <!-- ========== LOGIN ========== -->
-  <section id="login" class="tarjeta oculto">
-    <h2 id="tituloLogin">Entrar</h2>
-    <label for="email">Correo</label>
-    <input id="email" type="email" autocomplete="email">
-    <label for="pass">Contraseña</label>
-    <input id="pass" type="password" autocomplete="current-password">
-    <div class="acciones">
-      <button class="btn ancho" id="btnEntrar">Entrar</button>
+  <section id="login" class="oculto">
+    <div class="marca">Mi<span>Estantería</span></div>
+    <div class="lema">Biblioteca personal</div>
+    <div class="panel">
+      <h2 class="titulo-seccion" id="tituloLogin">Entrar</h2>
+      <label for="email">Correo</label>
+      <input id="email" type="email" autocomplete="email">
+      <label for="pass">Contraseña</label>
+      <input id="pass" type="password" autocomplete="current-password">
+      <div class="acciones">
+        <button class="btn ancho" id="btnEntrar">Entrar</button>
+      </div>
+      <button class="enlace" id="btnCambiarModo">¿No tienes cuenta? Crear una</button><br>
+      <button class="enlace" id="btnOlvido">He olvidado la contraseña</button>
+      <div class="error" id="errLogin"></div>
     </div>
-    <button class="enlace" id="btnCambiarModo">¿No tienes cuenta? Crear una</button><br>
-    <button class="enlace" id="btnOlvido">He olvidado la contraseña</button>
-    <div class="error" id="errLogin"></div>
   </section>
 
   <!-- ========== LISTA ========== -->
   <section id="vistaLista" class="oculto">
-    <input id="buscar" type="search" placeholder="🔎 Buscar título, autor o sitio…">
+    <div class="resumen" id="resumen"></div>
+    <div class="barra">
+      <div class="buscador">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="buscar" type="search" placeholder="Buscar título, autor, sitio…">
+      </div>
+    </div>
     <div class="chips" id="chips"></div>
-    <div class="contador" id="contador"></div>
+    <div class="fila" style="align-items:center;justify-content:space-between">
+      <div class="contador" id="contador" style="flex:1"></div>
+      <div style="flex:0 0 auto">
+        <select id="orden" aria-label="Ordenar">
+          <option value="titulo">Por título</option>
+          <option value="autor">Por autor</option>
+          <option value="reciente">Últimos añadidos</option>
+          <option value="ubicacion">Por ubicación</option>
+          <option value="anio">Por año</option>
+        </select>
+      </div>
+    </div>
     <div id="lista"></div>
+    <button class="btn sec oculto" id="masResultados">Mostrar más</button>
+  </section>
+
+  <!-- ========== FICHA ========== -->
+  <section id="vistaFicha" class="oculto">
+    <button class="volver" id="btnFichaVolver">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+      Biblioteca
+    </button>
+    <div id="ficha"></div>
+    <div class="acciones">
+      <button class="btn sec" id="btnFichaPrestar">Prestar</button>
+      <button class="btn" id="btnFichaEditar">Editar</button>
+    </div>
   </section>
 
   <!-- ========== FORMULARIO ========== -->
-  <section id="vistaForm" class="tarjeta oculto">
-    <h2 id="tituloForm" style="margin-top:0">Nuevo</h2>
+  <section id="vistaForm" class="panel oculto">
+    <h2 class="titulo-seccion" id="tituloForm">Nueva entrada</h2>
+    <p class="subtitulo">Escanea el código o rellena los datos a mano.</p>
 
-    <button class="btn escanear" id="btnEscanear">📷 Escanear código de barras</button>
+    <button class="btn oro escanear" id="btnEscanear">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10.5 8v8M14 8v8M17 8v8"/></svg>
+      Escanear código de barras
+    </button>
     <label for="fIsbn">ISBN / código de barras</label>
     <div class="fila">
       <div style="flex:2"><input id="fIsbn" inputmode="numeric" autocomplete="off" placeholder="978…"></div>
@@ -129,12 +286,14 @@
     <div id="avisoBusqueda" class="aviso oculto"></div>
     <img id="fPortadaVista" class="oculto" alt="Portada">
 
+    <div class="separador"></div>
+
     <label for="fTipo">Tipo</label>
     <select id="fTipo">
-      <option value="libro">📖 Libro</option>
-      <option value="cd">💿 CD</option>
-      <option value="vinilo">🎵 Vinilo</option>
-      <option value="otro">📦 Otro (DVD, cómic, revista…)</option>
+      <option value="libro">Libro</option>
+      <option value="cd">CD</option>
+      <option value="vinilo">Vinilo</option>
+      <option value="otro">Otro (DVD, cómic, revista…)</option>
     </select>
 
     <label for="fTitulo">Título *</label>
@@ -146,7 +305,7 @@
     <div class="fila">
       <div>
         <label for="fEditorial">Editorial / Sello</label>
-        <input id="fEditorial" autocomplete="off">
+        <input id="fEditorial" list="lstEditoriales" autocomplete="off">
       </div>
       <div style="flex:0 0 32%">
         <label for="fAnio">Año</label>
@@ -154,21 +313,33 @@
       </div>
     </div>
 
-    <label for="fGenero">Género</label>
-    <input id="fGenero" list="lstGeneros" autocomplete="off" placeholder="Novela, jazz, historia…">
+    <div class="fila">
+      <div>
+        <label for="fGenero">Género</label>
+        <input id="fGenero" list="lstGeneros" autocomplete="off" placeholder="Novela, ensayo, jazz…">
+      </div>
+      <div style="flex:0 0 32%">
+        <label for="fPaginas">Páginas</label>
+        <input id="fPaginas" inputmode="numeric" autocomplete="off">
+      </div>
+    </div>
     <input id="fPortada" type="hidden">
+    <input id="fIdioma" type="hidden">
 
-    <label for="fUbicacion">¿Dónde está?</label>
-    <input id="fUbicacion" list="lstUbicaciones" autocomplete="off" placeholder="Salón – estantería 2, balda de arriba">
+    <label for="fDescripcion">Sinopsis</label>
+    <textarea id="fDescripcion" rows="4"></textarea>
+
+    <label for="fUbicacion">Ubicación</label>
+    <input id="fUbicacion" list="lstUbicaciones" autocomplete="off" placeholder="Salón · estantería 2 · balda alta">
 
     <label for="fEstado">Estado</label>
     <select id="fEstado">
       <option value="">—</option>
-      <option value="leido">✔ Leído / escuchado</option>
-      <option value="pendiente">⏳ Pendiente</option>
+      <option value="leido">Leído / escuchado</option>
+      <option value="pendiente">Pendiente</option>
     </select>
 
-    <label for="fPrestado">Prestado a (vacío si está en casa)</label>
+    <label for="fPrestado">Prestado a <span style="text-transform:none;letter-spacing:0;color:var(--tenue)">(vacío si está en casa)</span></label>
     <div class="fila">
       <div><input id="fPrestado" list="lstPersonas" autocomplete="off" placeholder="Nombre"></div>
       <div><input id="fFechaPrestamo" type="date"></div>
@@ -182,25 +353,31 @@
       <button class="btn" id="btnGuardar">Guardar</button>
     </div>
     <div class="acciones">
-      <button class="btn peligro oculto" id="btnBorrar">Borrar</button>
+      <button class="btn peligro oculto" id="btnBorrar">Borrar esta entrada</button>
     </div>
   </section>
 
   <!-- ========== MENÚ ========== -->
-  <section id="vistaMenu" class="tarjeta oculto">
-    <h2 style="margin-top:0">Menú</h2>
-    <p class="contador" id="usuarioActual"></p>
+  <section id="vistaMenu" class="panel oculto">
+    <h2 class="titulo-seccion">Menú</h2>
+    <p class="subtitulo" id="usuarioActual"></p>
     <div class="menu">
-      <button class="btn sec" id="btnExportar">⬇ Descargar copia (JSON)</button>
-      <button class="btn sec" id="btnExportarCSV">⬇ Descargar lista para Excel (CSV)</button>
-      <button class="btn sec" id="btnImportar">⬆ Restaurar copia</button>
+      <div class="grupo">Descargar al ordenador</div>
+      <button class="btn sec" id="btnExcel"><span class="txt">Hoja de Excel (.xlsx)<small>Toda la biblioteca, con filtros, lista para ordenar</small></span></button>
+      <button class="btn sec" id="btnCatalogo"><span class="txt">Catálogo en PDF<small>Maquetado para imprimir o guardar, ordenado por autor</small></span></button>
+      <div class="grupo">Copia de seguridad</div>
+      <button class="btn sec" id="btnExportar"><span class="txt">Descargar copia<small>Archivo .json para restaurar la biblioteca</small></span></button>
+      <button class="btn sec" id="btnImportar"><span class="txt">Restaurar copia<small>Añade las entradas de un archivo .json</small></span></button>
       <input type="file" id="ficheroImportar" accept=".json" class="oculto">
-      <button class="btn sec" id="btnVolver">← Volver</button>
-      <button class="btn peligro" id="btnSalir">Cerrar sesión</button>
+      <div class="acciones" style="margin-top:14px">
+        <button class="btn sec" id="btnVolver">Volver</button>
+        <button class="btn peligro" id="btnSalir">Cerrar sesión</button>
+      </div>
     </div>
   </section>
 
   <datalist id="lstAutores"></datalist>
+  <datalist id="lstEditoriales"></datalist>
   <datalist id="lstGeneros"></datalist>
   <datalist id="lstUbicaciones"></datalist>
   <datalist id="lstPersonas"></datalist>
@@ -213,32 +390,32 @@
   <video id="video" playsinline muted></video>
   <div class="marco"></div>
   <div class="pie">
-    <p id="textoEscaner">Apunta al código de barras de la contraportada</p>
-    <button class="btn sec" id="btnCerrarEscaner">Cancelar</button>
+    <p id="textoEscaner">Apunta al código de barras</p>
+    <button class="btn sec" id="btnCerrarEscaner" style="color:#fff">Cancelar</button>
   </div>
 </div>
 
 <!-- Si algo falla, lo enseña en pantalla en vez de quedarse en blanco -->
-<div id="cargando" style="text-align:center;padding:40px;color:#6d6259">Cargando…</div>
+<div id="cargando">Cargando…</div>
 <script>
   function mostrarFallo(texto){
     var c = document.getElementById("cargando");
-    c.style.color = "#b3261e";
+    c.style.display = "block"; c.style.color = "#e08a80"; c.style.fontFamily = "Inter, sans-serif"; c.style.fontSize = "16px";
     c.innerHTML = "<b>Error al arrancar la app:</b><br><br>" + String(texto).replace(/</g,"&lt;") +
                   "<br><br>Haz una captura y mándasela a quien te pasó la app.";
   }
-  window.addEventListener("error", function(e){ mostrarFallo(e.message || e); });
-  window.addEventListener("unhandledrejection", function(e){ mostrarFallo(e.reason && e.reason.message || e.reason); });
+  window.addEventListener("error", function(e){
+    if (!(e instanceof ErrorEvent)) return;   // una portada o una fuente que no carga no es un fallo
+    if (!window.__appLista) mostrarFallo(e.message || e);
+  }, true);
   setTimeout(function(){
-    var c = document.getElementById("cargando");
-    if (c && c.style.display !== "none" && c.textContent === "Cargando…")
-      mostrarFallo("La app no ha arrancado en 10 segundos. Revisa la conexión o que el index.html sea el correcto.");
-  }, 10000);
+    if (!window.__appLista) mostrarFallo("La app no ha arrancado en 12 segundos. Revisa la conexión.");
+  }, 12000);
 </script>
 
 <script type="module">
 /* ===================================================================
-   1) PEGA AQUÍ LA CONFIGURACIÓN DE TU PROYECTO DE FIREBASE
+   CONFIGURACIÓN DE FIREBASE (proyecto milibreria)
    =================================================================== */
 const firebaseConfig = {
   apiKey: "AIzaSyAtFBdZ9Flbi0tGiBbjOR0Ai_LXkPNX8MA",
@@ -263,22 +440,39 @@ const auth = getAuth(app);
 const db   = initializeFirestore(app, { localCache: persistentLocalCache() });
 
 const $ = id => document.getElementById(id);
-const ICONOS = { libro:"📖", cd:"💿", vinilo:"🎵", otro:"📦" };
+const TIPOS = { libro:"Libro", cd:"CD", vinilo:"Vinilo", otro:"Otro" };
 const FILTROS = [
-  ["todo","Todo"],["libro","📖 Libros"],["cd","💿 CDs"],["vinilo","🎵 Vinilos"],
-  ["otro","📦 Otros"],["prestado","🤝 Prestados"],["pendiente","⏳ Pendientes"]
+  ["todo","Todo"],["libro","Libros"],["cd","CDs"],["vinilo","Vinilos"],
+  ["otro","Otros"],["prestado","Prestados"],["pendiente","Pendientes"]
 ];
+const POR_PAGINA = 60;
+const ICONO_SITIO = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
 
 let usuario = null, items = [], filtro = "todo", editando = null, cancelarEscucha = null;
-let modoRegistro = false;
+let modoRegistro = false, mostrando = POR_PAGINA;
 
-/* ---------------- Vistas ---------------- */
+const fmt = n => n.toLocaleString("es-ES");
+const norm = s => (s||"").toString().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+
+/* ---------------- Vistas y botón «atrás» del móvil ---------------- */
+let scrollLista = 0;
 function mostrar(vista){
-  ["login","vistaLista","vistaForm","vistaMenu"].forEach(v => $(v).classList.toggle("oculto", v!==vista));
+  const antes = ["login","vistaLista","vistaFicha","vistaForm","vistaMenu"].find(v => !$(v).classList.contains("oculto"));
+  if (antes==="vistaLista") scrollLista = window.scrollY;
+  ["login","vistaLista","vistaFicha","vistaForm","vistaMenu"].forEach(v => $(v).classList.toggle("oculto", v!==vista));
   $("nuevo").classList.toggle("oculto", vista!=="vistaLista");
-  $("btnMenu").classList.toggle("oculto", !usuario || vista==="vistaMenu");
-  window.scrollTo(0,0);
+  $("btnMenu").classList.toggle("oculto", !usuario || vista!=="vistaLista");
+  window.scrollTo(0, vista==="vistaLista" ? scrollLista : 0);   // al volver, la lista sigue donde estaba
 }
+function irA(vista){ history.pushState({ v: vista }, ""); mostrar(vista); }
+const atras = () => history.back();
+window.addEventListener("popstate", e => {
+  if (!$("escaner").classList.contains("oculto")) cerrarEscaner();
+  if (!usuario) return;
+  const v = (e.state && e.state.v) || "vistaLista";
+  if (v==="vistaFicha" && !pintarFicha()) { history.back(); return; }   // la entrada ya no existe
+  mostrar(v);
+});
 
 /* ---------------- Login ---------------- */
 function textoError(e){
@@ -316,125 +510,304 @@ $("btnOlvido").onclick = async () => {
 };
 
 onAuthStateChanged(auth, u => {
+  window.__appLista = true;
   $("cargando").style.display = "none";
   usuario = u;
   if (cancelarEscucha){ cancelarEscucha(); cancelarEscucha = null; }
   if (!u){ items = []; mostrar("login"); return; }
-  $("usuarioActual").textContent = "Sesión: " + u.email;
+  $("usuarioActual").textContent = u.email;
   cancelarEscucha = onSnapshot(collection(db, "users", u.uid, "items"), snap => {
     items = snap.docs.map(d => ({ id:d.id, ...d.data() }));
     pintar(); rellenarSugerencias();
+    if (!$("vistaFicha").classList.contains("oculto")) pintarFicha();
   }, err => alert("No se pudieron cargar los datos: " + err.message));
+  history.replaceState({ v: "vistaLista" }, "");
   mostrar("vistaLista");
 });
 
-/* ---------------- Lista ---------------- */
+/* ---------------- Resumen y filtros ---------------- */
+function contar(clave){
+  if (clave==="todo") return items.length;
+  if (clave==="prestado") return items.filter(i => i.prestadoA).length;
+  if (clave==="pendiente") return items.filter(i => i.estado==="pendiente").length;
+  return items.filter(i => i.tipo===clave).length;
+}
+function pintarResumen(){
+  const libros = contar("libro"), musica = contar("cd") + contar("vinilo"), prest = contar("prestado");
+  $("resumen").innerHTML = "";
+  [[libros, libros===1 ? "Libro" : "Libros"], [musica, "Discos"], [prest, prest===1 ? "Prestado" : "Prestados"]]
+    .forEach(([n, t]) => {
+      const d = document.createElement("div"); d.className = "cifra";
+      d.innerHTML = `${fmt(n)}<small>${t}</small>`;
+      $("resumen").appendChild(d);
+    });
+}
 function pintarChips(){
   $("chips").innerHTML = "";
   FILTROS.forEach(([clave, texto]) => {
+    const n = contar(clave);
+    if (n===0 && !["todo","libro"].includes(clave) && filtro!==clave) return;   // oculta filtros vacíos
     const b = document.createElement("button");
     b.className = "chip" + (filtro===clave ? " activo" : "");
-    b.textContent = texto;
-    b.onclick = () => { filtro = clave; pintar(); };
+    b.innerHTML = `${texto}<span class="n">${fmt(n)}</span>`;
+    b.onclick = () => { filtro = clave; mostrando = POR_PAGINA; pintar(); };
     $("chips").appendChild(b);
   });
 }
-const norm = s => (s||"").toString().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
 
-function pintar(){
-  pintarChips();
+/* ---------------- Lista ---------------- */
+const fechaCreado = it => (it.creado && it.creado.seconds) || Number.MAX_SAFE_INTEGER;   // recién creado sin hora aún: primero
+const apellidoAutor = a => { const p = norm(a).split(",")[0].trim().split(/\s+/); return p.length>1 ? p.slice(-1)[0] + " " + p.join(" ") : p[0]||""; };
+const ORDENES = {
+  titulo:    (a,b) => norm(a.titulo).localeCompare(norm(b.titulo), "es"),
+  autor:     (a,b) => (apellidoAutor(a.autor)||"~").localeCompare(apellidoAutor(b.autor)||"~", "es") || ORDENES.titulo(a,b),
+  reciente:  (a,b) => fechaCreado(b) - fechaCreado(a),
+  ubicacion: (a,b) => (norm(a.ubicacion)||"~").localeCompare(norm(b.ubicacion)||"~", "es") || ORDENES.titulo(a,b),
+  anio:      (a,b) => (parseInt(b.anio)||0) - (parseInt(a.anio)||0) || ORDENES.titulo(a,b)
+};
+
+function filtrados(){
   const q = norm($("buscar").value);
-  let lista = items.filter(it => {
+  const palabras = q.split(/\s+/).filter(Boolean);
+  return items.filter(it => {
     if (filtro==="prestado" && !it.prestadoA) return false;
     if (filtro==="pendiente" && it.estado!=="pendiente") return false;
-    if (["libro","cd","vinilo","otro"].includes(filtro) && it.tipo!==filtro) return false;
-    if (!q) return true;
-    return norm([it.titulo,it.autor,it.genero,it.ubicacion,it.prestadoA,it.notas,it.isbn,it.editorial,it.anio]
-                .join(" ")).includes(q);
-  });
-  lista.sort((a,b) => norm(a.titulo).localeCompare(norm(b.titulo), "es"));
+    if (TIPOS[filtro] && it.tipo!==filtro) return false;
+    if (!palabras.length) return true;
+    const texto = norm([it.titulo,it.autor,it.genero,it.ubicacion,it.prestadoA,it.notas,it.isbn,it.editorial,it.anio].join(" "));
+    return palabras.every(p => texto.includes(p));
+  }).sort(ORDENES[$("orden").value] || ORDENES.titulo);
+}
 
-  $("contador").textContent = lista.length + (lista.length===1 ? " elemento" : " elementos")
-    + (lista.length!==items.length ? " de " + items.length : "");
+function pintar(){
+  pintarResumen(); pintarChips();
+  const lista = filtrados();
+  $("contador").textContent = (lista.length===items.length ? fmt(lista.length) : `${fmt(lista.length)} de ${fmt(items.length)}`)
+    + (lista.length===1 ? " entrada" : " entradas");
 
   const cont = $("lista");
   cont.innerHTML = "";
   if (!lista.length){
-    cont.innerHTML = `<div class="vacio">${items.length ? "No hay nada con ese filtro." :
-      "Todavía no hay nada.<br>Pulsa <b>+</b> para añadir el primer libro o disco."}</div>`;
+    cont.innerHTML = items.length
+      ? `<div class="vacio">Nada coincide con la búsqueda.</div>`
+      : `<div class="vacio"><div class="titulo-seccion">La estantería está vacía</div>Pulsa <b style="color:var(--champan)">+</b> para añadir el primer libro o disco.</div>`;
+    $("masResultados").classList.add("oculto");
     return;
   }
-  lista.forEach(it => {
-    const d = document.createElement("div");
-    d.className = "tarjeta item";
-    d.innerHTML = `
-      <div class="icono">${ICONOS[it.tipo]||"📦"}</div>
-      <div style="flex:1;min-width:0">
-        <h3></h3><div class="autor"></div>
-        <div class="donde"></div>
-        <div class="etqs"></div>
-      </div>`;
-    if (it.portada){
-      const img = document.createElement("img");
-      img.className = "portada"; img.loading = "lazy"; img.alt = ""; img.src = it.portada;
-      img.onerror = () => { img.replaceWith(Object.assign(document.createElement("div"),
-                              { className:"icono", textContent: ICONOS[it.tipo]||"📦" })); };
-      d.querySelector(".icono").replaceWith(img);
-    }
-    d.querySelector("h3").textContent = it.titulo;
-    d.querySelector(".autor").textContent = [it.autor, it.anio, it.genero].filter(Boolean).join(" · ");
-    d.querySelector(".donde").textContent = it.ubicacion ? "📍 " + it.ubicacion : "📍 Sin ubicación";
-    const etqs = d.querySelector(".etqs");
-    if (it.prestadoA){
-      const dias = it.fechaPrestamo ? Math.floor((Date.now()-new Date(it.fechaPrestamo))/86400000) : null;
-      añadirEtq(etqs, "prestado", "🤝 Prestado a " + it.prestadoA + (dias!==null && dias>=0 ? ` (hace ${dias} días)` : ""));
-    }
-    if (it.estado==="leido") añadirEtq(etqs, "leido", "✔ Leído");
-    if (it.estado==="pendiente") añadirEtq(etqs, "pendiente", "⏳ Pendiente");
-    d.onclick = () => abrirForm(it);
-    cont.appendChild(d);
-  });
+  const frag = document.createDocumentFragment();
+  lista.slice(0, mostrando).forEach(it => frag.appendChild(tarjeta(it)));
+  cont.appendChild(frag);
+  const quedan = lista.length - mostrando;
+  $("masResultados").classList.toggle("oculto", quedan <= 0);
+  $("masResultados").textContent = `Mostrar más (${fmt(Math.max(quedan,0))} restantes)`;
 }
-function añadirEtq(cont, clase, texto){
+$("masResultados").onclick = () => { mostrando += POR_PAGINA * 2; pintar(); };
+
+function lomo(it){
+  const d = document.createElement("div");
+  const musica = it.tipo==="cd" || it.tipo==="vinilo";
+  d.className = "lomo" + (musica ? " disco" : "");
+  d.textContent = musica ? "" : (it.titulo||"?").trim().charAt(0).toUpperCase();
+  return d;
+}
+function tarjeta(it){
+  const d = document.createElement("div");
+  d.className = "item";
+  if (it.portada){
+    const img = document.createElement("img");
+    img.className = "portada"; img.loading = "lazy"; img.alt = ""; img.src = it.portada;
+    img.onerror = () => img.replaceWith(lomo(it));
+    d.appendChild(img);
+  } else d.appendChild(lomo(it));
+
+  const datos = document.createElement("div"); datos.className = "datos";
+  const h = document.createElement("h3"); h.textContent = it.titulo; datos.appendChild(h);
+  if (it.autor){ const a = document.createElement("div"); a.className = "autor"; a.textContent = it.autor; datos.appendChild(a); }
+  const meta = [TIPOS[it.tipo] && it.tipo!=="libro" ? TIPOS[it.tipo] : "", it.editorial, it.anio, it.genero].filter(Boolean).join(" · ");
+  if (meta){ const m = document.createElement("div"); m.className = "meta"; m.textContent = meta; datos.appendChild(m); }
+  const donde = document.createElement("div"); donde.className = "donde";
+  donde.innerHTML = ICONO_SITIO; donde.append(it.ubicacion || "Sin ubicación");
+  if (!it.ubicacion) donde.style.color = "var(--tenue)";
+  datos.appendChild(donde);
+
+  if (it.prestadoA){
+    const dias = it.fechaPrestamo ? Math.floor((Date.now()-new Date(it.fechaPrestamo))/86400000) : null;
+    etiqueta(datos, "prestado", "Prestado a " + it.prestadoA + (dias!==null && dias>=0 ? ` · ${dias} d` : ""));
+  }
+  if (it.estado==="leido") etiqueta(datos, "leido", it.tipo==="libro" ? "Leído" : "Escuchado");
+  if (it.estado==="pendiente") etiqueta(datos, "pendiente", "Pendiente");
+  d.appendChild(datos);
+  d.onclick = () => abrirFicha(it.id);
+  return d;
+}
+
+/* ---------------- Ficha completa ---------------- */
+let fichaId = null;
+const extraCache = {};   // datos traídos de internet en esta sesión (canciones de un disco, etc.)
+const IDIOMAS = { es:"Español", gl:"Gallego", ca:"Catalán", eu:"Euskera", en:"Inglés", fr:"Francés",
+                  pt:"Portugués", it:"Italiano", de:"Alemán", la:"Latín" };
+const escH = s => (s||"").toString().replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+
+function abrirFicha(id){ fichaId = id; pintarFicha(); irA("vistaFicha"); }
+$("btnFichaVolver").onclick = atras;
+
+function pintarFicha(){
+  const it = items.find(i => i.id===fichaId);
+  if (!it) return false;
+  const musica = it.tipo==="cd" || it.tipo==="vinilo";
+  const dato = (t, v) => v ? `<div><small>${t}</small><span>${escH(v)}</span></div>` : "";
+  const dias = it.fechaPrestamo ? Math.floor((Date.now()-new Date(it.fechaPrestamo))/86400000) : null;
+  const fechaP = it.fechaPrestamo ? new Date(it.fechaPrestamo).toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"}) : "";
+
+  const datos = [
+    dato(musica ? "Sello" : "Editorial", it.editorial), dato("Año", it.anio),
+    dato("Género", it.genero), dato("Páginas", it.paginas),
+    dato("Idioma", IDIOMAS[it.idioma] || it.idioma), dato(musica ? "Código de barras" : "ISBN", it.isbn),
+    dato("Estado", it.estado==="leido" ? (musica ? "Escuchado" : "Leído") : it.estado==="pendiente" ? "Pendiente" : "")
+  ].join("");
+
+  $("ficha").innerHTML = `
+    <div class="ficha">
+      <div class="ficha-portada" id="fichaPortada"></div>
+      <div>
+        <div class="tipo">${escH(TIPOS[it.tipo]||"")}</div>
+        <h2>${escH(it.titulo)}</h2>
+        ${it.autor ? `<div class="autor-grande">${escH(it.autor)}</div>` : ""}
+        <div class="ubicacion-grande">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke-width="1.6"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+          <div><small>Ubicación</small><b>${escH(it.ubicacion || "Sin indicar")}</b></div>
+        </div>
+        ${it.prestadoA ? `
+        <div class="ubicacion-grande prestamo-grande">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke-width="1.6"><path d="M16 11a4 4 0 1 0-8 0M4 21a8 8 0 0 1 16 0"/></svg>
+          <div><small>Prestado</small><b>${escH(it.prestadoA)}</b>
+          ${fechaP ? `<div style="color:var(--suave);font-size:15px;margin-top:4px">Desde el ${fechaP}${dias>=0 ? ` · hace ${dias} días` : ""}</div>` : ""}</div>
+        </div>` : ""}
+        ${datos ? `<div class="datos-ficha">${datos}</div>` : ""}
+        <div class="bloque-texto" id="fichaSinopsis">${it.descripcion ? `<h4>Sinopsis</h4><p>${escH(it.descripcion)}</p>` : ""}</div>
+        <div class="bloque-texto" id="fichaCanciones"></div>
+        ${it.notas ? `<div class="bloque-texto"><h4>Notas</h4><p>${escH(it.notas)}</p></div>` : ""}
+      </div>
+    </div>`;
+
+  // Portada grande (o un lomo si no tiene)
+  const caja = $("fichaPortada");
+  if (it.portada){
+    const img = document.createElement("img");
+    img.alt = it.titulo; img.src = it.portada.replace("zoom=5","zoom=1");
+    img.onerror = () => img.replaceWith(lomo(it));
+    caja.appendChild(img);
+  } else caja.appendChild(lomo(it));
+
+  $("btnFichaPrestar").textContent = it.prestadoA ? "Marcar como devuelto" : "Prestar";
+  completarFicha(it);
+  return true;
+}
+
+// Trae de internet lo que falte: sinopsis, páginas e idioma de los libros, y canciones de los discos
+async function completarFicha(it){
+  if (!it.isbn) return;
+  const musica = it.tipo==="cd" || it.tipo==="vinilo";
+  if (!musica && !it.descripcion && !extraCache[it.id]){
+    extraCache[it.id] = true;
+    $("fichaSinopsis").innerHTML = `<h4>Sinopsis</h4><p class="cargando-txt">Buscando información del libro…</p>`;
+    const d = await buscarLibro(it.isbn);
+    const cambios = {};
+    if (d){
+      if (d.descripcion) cambios.descripcion = d.descripcion;
+      if (d.paginas && !it.paginas) cambios.paginas = d.paginas;
+      if (d.idioma && !it.idioma) cambios.idioma = d.idioma;
+      if (d.genero && !it.genero) cambios.genero = d.genero;
+      if (d.portada && !it.portada) cambios.portada = d.portada;
+    }
+    if (Object.keys(cambios).length){
+      // Se guarda en la ficha para no tener que volver a buscarlo
+      updateDoc(doc(db, "users", usuario.uid, "items", it.id), cambios).catch(()=>{});
+    } else if (fichaId===it.id) $("fichaSinopsis").innerHTML = "";
+  }
+  if (musica){
+    if (!extraCache[it.id]) extraCache[it.id] = cancionesDisco(it.isbn);
+    const canciones = await extraCache[it.id];
+    if (fichaId!==it.id || !canciones || !canciones.length) return;
+    $("fichaCanciones").innerHTML = `<h4>Canciones</h4>` +
+      canciones.map((c,i) => `<div style="display:flex;gap:14px;padding:9px 0;border-bottom:1px solid var(--linea)">
+        <span style="color:var(--tenue);width:24px;text-align:right">${i+1}</span>
+        <span style="flex:1;font-family:var(--serif);font-size:20px">${escH(c.t)}</span>
+        <span style="color:var(--tenue);font-size:15px">${c.d}</span></div>`).join("");
+  }
+}
+
+async function cancionesDisco(codigo){
+  try {
+    const m = await pedirJSON(`https://musicbrainz.org/ws/2/release/?query=barcode:${codigo}&fmt=json&limit=1`);
+    const r = m.releases && m.releases[0]; if (!r) return [];
+    const det = await pedirJSON(`https://musicbrainz.org/ws/2/release/${r.id}?inc=recordings&fmt=json`);
+    const dur = ms => ms ? `${Math.floor(ms/60000)}:${String(Math.round(ms/1000)%60).padStart(2,"0")}` : "";
+    return (det.media||[]).flatMap(md => (md.tracks||[]).map(t => ({ t: t.title, d: dur(t.length) })));
+  } catch(e){ console.warn("Canciones:", e); return []; }
+}
+
+$("btnFichaEditar").onclick = () => { const it = items.find(i => i.id===fichaId); if (it) abrirForm(it); };
+$("btnFichaPrestar").onclick = () => {
+  const it = items.find(i => i.id===fichaId); if (!it) return;
+  const ref = doc(db, "users", usuario.uid, "items", it.id);
+  if (it.prestadoA){
+    if (confirm(`¿Ha vuelto «${it.titulo}» a casa?`))
+      updateDoc(ref, { prestadoA:"", fechaPrestamo:"", actualizado: serverTimestamp() }).catch(e => alert(e.message));
+  } else {
+    const quien = (prompt("¿A quién se lo prestas?") || "").trim();
+    if (quien) updateDoc(ref, { prestadoA: quien, fechaPrestamo: new Date().toISOString().slice(0,10),
+                                actualizado: serverTimestamp() }).catch(e => alert(e.message));
+  }
+};
+function etiqueta(cont, clase, texto){
   const s = document.createElement("span"); s.className = "etq " + clase; s.textContent = texto; cont.appendChild(s);
 }
-$("buscar").addEventListener("input", pintar);
+
+let esperaBusqueda;
+$("buscar").addEventListener("input", () => {
+  clearTimeout(esperaBusqueda);
+  esperaBusqueda = setTimeout(() => { mostrando = POR_PAGINA; pintar(); }, 150);
+});
+$("orden").addEventListener("change", () => { mostrando = POR_PAGINA; pintar(); });
 
 function rellenarSugerencias(){
   const unico = campo => [...new Set(items.map(i => i[campo]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es"));
-  [["lstAutores","autor"],["lstGeneros","genero"],["lstUbicaciones","ubicacion"],["lstPersonas","prestadoA"]]
+  [["lstAutores","autor"],["lstEditoriales","editorial"],["lstGeneros","genero"],
+   ["lstUbicaciones","ubicacion"],["lstPersonas","prestadoA"]]
     .forEach(([id,campo]) => {
-      $(id).innerHTML = "";
-      unico(campo).forEach(v => { const o = document.createElement("option"); o.value = v; $(id).appendChild(o); });
+      const frag = document.createDocumentFragment();
+      unico(campo).forEach(v => { const o = document.createElement("option"); o.value = v; frag.appendChild(o); });
+      $(id).innerHTML = ""; $(id).appendChild(frag);
     });
 }
 
 /* ---------------- Formulario ---------------- */
 const CAMPOS = { tipo:"fTipo", titulo:"fTitulo", autor:"fAutor", genero:"fGenero", ubicacion:"fUbicacion",
                  estado:"fEstado", prestadoA:"fPrestado", fechaPrestamo:"fFechaPrestamo", notas:"fNotas",
-                 isbn:"fIsbn", editorial:"fEditorial", anio:"fAnio", portada:"fPortada" };
+                 isbn:"fIsbn", editorial:"fEditorial", anio:"fAnio", portada:"fPortada",
+                 paginas:"fPaginas", idioma:"fIdioma", descripcion:"fDescripcion" };
 
 function abrirForm(it){
   editando = it || null;
-  $("tituloForm").textContent = it ? "Editar" : "Nuevo";
+  $("tituloForm").textContent = it ? "Editar entrada" : "Nueva entrada";
   Object.entries(CAMPOS).forEach(([k,id]) => $(id).value = it ? (it[k]||"") : "");
-  if (!it) $("fTipo").value = ["libro","cd","vinilo","otro"].includes(filtro) ? filtro : "libro";
+  if (!it) $("fTipo").value = TIPOS[filtro] ? filtro : "libro";
   $("btnBorrar").classList.toggle("oculto", !it);
   $("avisoBusqueda").classList.add("oculto");
   verPortada();
-  mostrar("vistaForm");
+  irA("vistaForm");
 }
 $("nuevo").onclick = () => abrirForm(null);
-$("btnCancelar").onclick = () => mostrar("vistaLista");
+$("btnCancelar").onclick = atras;
 
-// Al escribir un nombre en "Prestado a", pone la fecha de hoy si está vacía
 $("fPrestado").addEventListener("change", () => {
   if ($("fPrestado").value.trim() && !$("fFechaPrestamo").value)
     $("fFechaPrestamo").value = new Date().toISOString().slice(0,10);
   if (!$("fPrestado").value.trim()) $("fFechaPrestamo").value = "";
 });
 
-$("btnGuardar").onclick = async () => {
+$("btnGuardar").onclick = () => {
   const datos = {};
   Object.entries(CAMPOS).forEach(([k,id]) => datos[k] = $(id).value.trim());
   if (!datos.titulo){ alert("Escribe al menos el título."); $("fTitulo").focus(); return; }
@@ -444,59 +817,13 @@ $("btnGuardar").onclick = async () => {
   // No esperamos a la red: con la caché local se guarda al instante aunque no haya cobertura
   if (editando) updateDoc(doc(col, editando.id), datos).catch(e => alert("Error al guardar: " + e.message));
   else addDoc(col, { ...datos, creado: serverTimestamp() }).catch(e => alert("Error al guardar: " + e.message));
-  mostrar("vistaLista");
+  atras();   // vuelve a la ficha (si venía de ella) o a la lista
 };
 
 $("btnBorrar").onclick = () => {
   if (!editando || !confirm(`¿Borrar «${editando.titulo}»?`)) return;
   deleteDoc(doc(db, "users", usuario.uid, "items", editando.id)).catch(e => alert("Error al borrar: " + e.message));
-  mostrar("vistaLista");
-};
-
-/* ---------------- Menú: copias ---------------- */
-$("btnMenu").onclick = () => mostrar("vistaMenu");
-$("btnVolver").onclick = () => mostrar("vistaLista");
-$("btnSalir").onclick = () => signOut(auth);
-
-function descargar(nombre, contenido, tipo){
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([contenido], { type: tipo }));
-  a.download = nombre; a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-}
-const hoy = () => new Date().toISOString().slice(0,10);
-const limpio = it => { const o = {}; Object.keys(CAMPOS).forEach(k => o[k] = it[k]||""); return o; };
-
-$("btnExportar").onclick = () =>
-  descargar(`miestanteria-${hoy()}.json`, JSON.stringify(items.map(limpio), null, 2), "application/json");
-
-$("btnExportarCSV").onclick = () => {
-  const cab = ["Tipo","Título","Autor/Artista","Género","Ubicación","Estado","Prestado a","Fecha préstamo","Notas",
-               "ISBN/Código","Editorial/Sello","Año","Portada"];
-  const esc = v => `"${(v||"").toString().replace(/"/g,'""')}"`;
-  const filas = items.map(limpio).map(i => Object.keys(CAMPOS).map(k => esc(i[k])).join(";"));
-  descargar(`miestanteria-${hoy()}.csv`, "﻿" + [cab.map(esc).join(";"), ...filas].join("\r\n"), "text/csv");
-};
-
-$("btnImportar").onclick = () => $("ficheroImportar").click();
-$("ficheroImportar").onchange = async e => {
-  const f = e.target.files[0]; if (!f) return;
-  try {
-    const datos = JSON.parse(await f.text());
-    if (!Array.isArray(datos)) throw new Error("Formato no válido");
-    if (!confirm(`Se añadirán ${datos.length} elementos a tu estantería. ¿Seguir?`)) return;
-    const col = collection(db, "users", usuario.uid, "items");
-    for (let i = 0; i < datos.length; i += 400){
-      const lote = writeBatch(db);
-      datos.slice(i, i+400).forEach(d => {
-        if (d && d.titulo) lote.set(doc(col), { ...limpio(d), creado: serverTimestamp(), actualizado: serverTimestamp() });
-      });
-      await lote.commit();
-    }
-    alert("Copia restaurada.");
-    mostrar("vistaLista");
-  } catch(err){ alert("No se pudo leer el archivo: " + err.message); }
-  e.target.value = "";
+  atras();
 };
 
 /* ---------------- Portada en el formulario ---------------- */
@@ -516,8 +843,9 @@ function aviso(clase, texto){
 const limpiaCodigo = s => (s||"").toUpperCase().replace(/[^0-9X]/g, "");
 const esISBN = c => (c.length===13 && /^97[89]/.test(c)) || /^\d{9}[\dX]$/.test(c);
 const https = u => u ? u.replace(/^http:/, "https:").replace("&edge=curl", "") : "";
+const sinEtiquetas = s => s ? new DOMParser().parseFromString(s.replace(/<br\s*\/?>|<\/p>/gi, "\n"), "text/html")
+                                 .body.textContent.replace(/\n{3,}/g, "\n\n").trim() : "";
 
-// Comprueba que una imagen existe de verdad (algunas webs devuelven una imagen vacía)
 function probarImagen(url){
   return new Promise(ok => {
     if (!url) return ok(false);
@@ -535,8 +863,7 @@ async function pedirJSON(url){
 }
 
 async function buscarLibro(c){
-  // 1) Google Books (buena cobertura de libros en español)
-  try {
+  try {   // 1) Google Books
     const g = await pedirJSON(`https://www.googleapis.com/books/v1/volumes?q=isbn:${c}`);
     const v = g.items && g.items[0] && g.items[0].volumeInfo;
     if (v){
@@ -547,18 +874,21 @@ async function buscarLibro(c){
       }
       return { tipo:"libro", titulo: v.title + (v.subtitle ? ": " + v.subtitle : ""),
                autor:(v.authors||[]).join(", "), editorial:v.publisher||"",
-               anio:(v.publishedDate||"").slice(0,4), genero:(v.categories||[])[0]||"", portada };
+               anio:(v.publishedDate||"").slice(0,4), genero:(v.categories||[])[0]||"", portada,
+               descripcion: sinEtiquetas(v.description), paginas: v.pageCount ? String(v.pageCount) : "",
+               idioma: v.language||"" };
     }
   } catch(e){ console.warn("Google Books:", e); }
-  // 2) Open Library
-  try {
+  try {   // 2) Open Library
     const o = await pedirJSON(`https://openlibrary.org/api/books?bibkeys=ISBN:${c}&format=json&jscmd=data`);
     const v = o["ISBN:" + c];
     if (v){
       const anio = ((v.publish_date||"").match(/\d{4}/)||[""])[0];
       return { tipo:"libro", titulo:v.title||"", autor:(v.authors||[]).map(a=>a.name).join(", "),
                editorial:((v.publishers||[])[0]||{}).name||"", anio,
-               genero:"", portada: https(v.cover && (v.cover.medium || v.cover.large)) };
+               genero:"", portada: https(v.cover && (v.cover.medium || v.cover.large)),
+               descripcion: sinEtiquetas(v.excerpts && v.excerpts[0] && v.excerpts[0].text),
+               paginas: v.number_of_pages ? String(v.number_of_pages) : "", idioma:"" };
     }
   } catch(e){ console.warn("Open Library:", e); }
   return null;
@@ -584,10 +914,9 @@ async function buscarCodigo(){
   $("fIsbn").value = c;
   if (c.length < 8){ aviso("mal", "Escribe o escanea un código válido."); return; }
 
-  // ¿Ya lo tiene guardado?
   const repe = items.find(i => i.isbn === c && (!editando || i.id !== editando.id));
   if (repe){
-    aviso("info", `⚠ Ya lo tienes guardado: «${repe.titulo}»` + (repe.ubicacion ? ` — 📍 ${repe.ubicacion}` : "")
+    aviso("info", `Ya lo tienes: «${repe.titulo}»` + (repe.ubicacion ? ` — ${repe.ubicacion}` : "")
                   + (repe.prestadoA ? ` (prestado a ${repe.prestadoA})` : ""));
     return;
   }
@@ -603,11 +932,11 @@ async function buscarCodigo(){
   if (!datos){ aviso("mal", "No he encontrado datos de este código. Rellénalo a mano."); $("fTitulo").focus(); return; }
 
   $("fTipo").value = datos.tipo;
-  ["titulo","autor","editorial","anio","portada"].forEach(k => { if (datos[k]) $(CAMPOS[k]).value = datos[k]; });
+  ["titulo","autor","editorial","anio","portada","paginas","idioma","descripcion"]
+    .forEach(k => { if (datos[k]) $(CAMPOS[k]).value = datos[k]; });
   if (datos.genero && !$("fGenero").value) $("fGenero").value = datos.genero;
   verPortada();
-  aviso("ok", "✔ Datos encontrados. Revísalos, pon dónde está y pulsa Guardar.");
-  $("fUbicacion").focus();
+  aviso("ok", "Datos encontrados. Revísalos, indica la ubicación y pulsa Guardar.");
 }
 $("btnBuscarIsbn").onclick = buscarCodigo;
 $("fIsbn").addEventListener("keydown", e => { if (e.key==="Enter") buscarCodigo(); });
@@ -615,12 +944,11 @@ $("fIsbn").addEventListener("keydown", e => { if (e.key==="Enter") buscarCodigo(
 /* ---------------- Escáner con la cámara ---------------- */
 let flujo = null, controlesZX = null, bucle = null;
 
-function cargarZXing(){
-  if (window.ZXingBrowser) return Promise.resolve();
+function cargarScript(url, global){
+  if (window[global]) return Promise.resolve();
   return new Promise((ok, mal) => {
     const s = document.createElement("script");
-    s.src = "https://cdn.jsdelivr.net/npm/@zxing/browser@0.2.1";
-    s.onload = ok; s.onerror = () => mal(new Error("No se pudo cargar el lector"));
+    s.src = url; s.onload = ok; s.onerror = () => mal(new Error("No se pudo descargar " + global));
     document.head.appendChild(s);
   });
 }
@@ -632,11 +960,13 @@ function cerrarEscaner(){
   $("video").srcObject = null;
   $("escaner").classList.add("oculto");
 }
-$("btnCerrarEscaner").onclick = cerrarEscaner;
+// El escáner ocupa un paso del historial: así el botón «atrás» del móvil lo cierra
+const salirEscaner = () => { if (!$("escaner").classList.contains("oculto")) history.back(); };
+$("btnCerrarEscaner").onclick = salirEscaner;
 
 function codigoLeido(texto){
-  cerrarEscaner();
-  if (navigator.vibrate) navigator.vibrate(150);
+  cerrarEscaner(); history.back();
+  if (navigator.vibrate) navigator.vibrate(120);
   $("fIsbn").value = texto;
   buscarCodigo();
 }
@@ -645,7 +975,8 @@ $("btnEscanear").onclick = async () => {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
     aviso("mal", "Este navegador no permite usar la cámara. Escribe el código a mano."); return;
   }
-  $("textoEscaner").textContent = "Apunta al código de barras de la contraportada";
+  $("textoEscaner").textContent = "Apunta al código de barras";
+  history.pushState({ v: "vistaForm" }, "");
   $("escaner").classList.remove("oculto");
   const video = $("video");
   const camara = { video: { facingMode: "environment", width:{ideal:1280}, height:{ideal:720} }, audio:false };
@@ -656,7 +987,6 @@ $("btnEscanear").onclick = async () => {
       nativo = formatos.includes("ean_13");
     }
     if (nativo){
-      // Lector del propio Android: rápido y sin descargar nada
       const detector = new BarcodeDetector({ formats: ["ean_13","ean_8","upc_a","upc_e"] });
       flujo = await navigator.mediaDevices.getUserMedia(camara);
       video.srcObject = flujo; await video.play();
@@ -664,27 +994,152 @@ $("btnEscanear").onclick = async () => {
       bucle = setInterval(async () => {
         if (ocupado || video.readyState < 2) return;
         ocupado = true;
-        try {
-          const r = await detector.detect(video);
-          if (r.length) codigoLeido(r[0].rawValue);
-        } catch(e){} finally { ocupado = false; }
+        try { const r = await detector.detect(video); if (r.length) codigoLeido(r[0].rawValue); }
+        catch(e){} finally { ocupado = false; }
       }, 250);
     } else {
-      // iPhone y otros: lector ZXing
       $("textoEscaner").textContent = "Preparando la cámara…";
-      await cargarZXing();
+      await cargarScript("https://cdn.jsdelivr.net/npm/@zxing/browser@0.2.1", "ZXingBrowser");
       const lector = new ZXingBrowser.BrowserMultiFormatReader();
-      $("textoEscaner").textContent = "Apunta al código de barras de la contraportada";
-      controlesZX = await lector.decodeFromConstraints(camara, video, (res) => {
-        if (res) codigoLeido(res.getText());
-      });
+      $("textoEscaner").textContent = "Apunta al código de barras";
+      controlesZX = await lector.decodeFromConstraints(camara, video, res => { if (res) codigoLeido(res.getText()); });
     }
   } catch(e){
-    cerrarEscaner();
+    cerrarEscaner(); history.back();
     const permiso = e && (e.name==="NotAllowedError" || e.name==="SecurityError");
     aviso("mal", permiso ? "No hay permiso para la cámara. Actívalo en los ajustes del navegador para esta web."
                          : "No se pudo abrir la cámara: " + (e.message||e));
   }
+};
+
+/* ---------------- Menú ---------------- */
+$("btnMenu").onclick = () => irA("vistaMenu");
+$("btnVolver").onclick = atras;
+$("btnSalir").onclick = () => signOut(auth);
+
+function descargar(nombre, contenido, tipo){
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([contenido], { type: tipo }));
+  a.download = nombre; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+const hoy = () => new Date().toISOString().slice(0,10);
+const limpio = it => { const o = {}; Object.keys(CAMPOS).forEach(k => o[k] = it[k]||""); return o; };
+const porAutor = () => [...items].sort(ORDENES.autor);
+const ESTADOS = { leido:"Leído", pendiente:"Pendiente" };
+
+/* --- Excel --- */
+$("btnExcel").onclick = async () => {
+  if (!items.length){ alert("La biblioteca está vacía."); return; }
+  const b = $("btnExcel"); b.disabled = true;
+  try {
+    await cargarScript("https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js", "XLSX");
+    const fila = i => ({
+      "Autor / Artista": i.autor||"", "Título": i.titulo||"", "Tipo": TIPOS[i.tipo]||"",
+      "Editorial / Sello": i.editorial||"", "Año": i.anio ? (parseInt(i.anio)||i.anio) : "",
+      "Género": i.genero||"", "Ubicación": i.ubicacion||"", "Estado": ESTADOS[i.estado]||"",
+      "Prestado a": i.prestadoA||"", "Fecha préstamo": i.fechaPrestamo||"",
+      "ISBN / Código": i.isbn||"", "Notas": i.notas||""
+    });
+    const hoja = filas => {
+      const ws = XLSX.utils.json_to_sheet(filas);
+      ws["!cols"] = [28,40,9,24,7,18,26,12,18,14,16,40].map(w => ({ wch:w }));
+      if (filas.length) ws["!autofilter"] = { ref: ws["!ref"] };
+      return ws;
+    };
+    const wb = XLSX.utils.book_new();
+    const todos = porAutor();
+    XLSX.utils.book_append_sheet(wb, hoja(todos.map(fila)), "Biblioteca");
+    [["libro","Libros"],["cd","CDs"],["vinilo","Vinilos"],["otro","Otros"]].forEach(([t,n]) => {
+      const f = todos.filter(i => i.tipo===t); if (f.length) XLSX.utils.book_append_sheet(wb, hoja(f.map(fila)), n);
+    });
+    const prest = todos.filter(i => i.prestadoA);
+    if (prest.length) XLSX.utils.book_append_sheet(wb, hoja(prest.map(fila)), "Prestados");
+    XLSX.writeFile(wb, `MiEstanteria ${hoy()}.xlsx`);
+  } catch(e){ alert("No se pudo crear el Excel: " + e.message); }
+  b.disabled = false;
+};
+
+/* --- Catálogo PDF (se abre maquetado y se guarda como PDF desde Imprimir) --- */
+$("btnCatalogo").onclick = () => {
+  if (!items.length){ alert("La biblioteca está vacía."); return; }
+  const esc = s => (s||"").toString().replace(/&/g,"&amp;").replace(/</g,"&lt;");
+  const todos = porAutor();
+  const fecha = new Date().toLocaleDateString("es-ES", { day:"numeric", month:"long", year:"numeric" });
+  let secciones = "";
+  [["libro","Libros"],["cd","CDs"],["vinilo","Vinilos"],["otro","Otros"]].forEach(([t,n]) => {
+    const f = todos.filter(i => i.tipo===t); if (!f.length) return;
+    let letra = "", filas = "";
+    f.forEach(i => {
+      const l = (apellidoAutor(i.autor).charAt(0) || "#").toUpperCase();
+      if (l !== letra){ letra = l; filas += `<tr class="letra"><td colspan="4">${esc(l)}</td></tr>`; }
+      filas += `<tr><td class="a">${esc(i.autor)||"<span class='g'>Anónimo</span>"}</td>
+        <td class="t">${esc(i.titulo)}${i.prestadoA ? ` <span class="p">· prestado a ${esc(i.prestadoA)}</span>` : ""}</td>
+        <td class="e">${esc([i.editorial, i.anio].filter(Boolean).join(", "))}</td>
+        <td class="u">${esc(i.ubicacion)}</td></tr>`;
+    });
+    secciones += `<section><h2>${n}<span>${fmt(f.length)}</span></h2>
+      <table><thead><tr><th>Autor</th><th>Título</th><th>Edición</th><th>Ubicación</th></tr></thead>
+      <tbody>${filas}</tbody></table></section>`;
+  });
+  const html = `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Catálogo de la biblioteca · ${fecha}</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  @page{size:A4;margin:18mm 16mm}
+  body{font-family:Inter,Arial,sans-serif;color:#111;margin:0;font-size:9.5pt}
+  .portadilla{height:250mm;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;page-break-after:always}
+  .portadilla .k{letter-spacing:6px;text-transform:uppercase;font-size:9pt;color:#777}
+  .portadilla h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-size:54pt;margin:18px 0 10px;line-height:1}
+  .portadilla .r{width:60px;height:1px;background:#999;margin:22px auto}
+  .portadilla .c{font-family:"Cormorant Garamond",Georgia,serif;font-size:16pt;color:#444}
+  section{page-break-before:always}
+  section:first-of-type{page-break-before:auto}
+  h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-size:28pt;margin:0 0 10px;border-bottom:1px solid #111;padding-bottom:6px}
+  h2 span{float:right;font-family:Inter,sans-serif;font-size:9pt;letter-spacing:2px;color:#777;padding-top:16pt}
+  table{width:100%;border-collapse:collapse}
+  th{text-align:left;font-weight:500;font-size:7.5pt;letter-spacing:1.5px;text-transform:uppercase;color:#777;padding:6px 6px;border-bottom:1px solid #ccc}
+  td{padding:4.5px 6px;border-bottom:1px solid #eee;vertical-align:top}
+  tr{page-break-inside:avoid}
+  .letra td{font-family:"Cormorant Garamond",Georgia,serif;font-size:16pt;font-weight:600;padding-top:14px;border-bottom:none;color:#333}
+  .a{width:26%;font-weight:500}.t{font-family:"Cormorant Garamond",Georgia,serif;font-size:12.5pt;font-style:italic}
+  .e{width:20%;color:#555}.u{width:18%;color:#555}.g,.p{color:#999;font-style:normal;font-family:Inter,sans-serif;font-size:8pt}
+  .aviso{font-family:Inter,sans-serif;background:#111;color:#fff;padding:12px 16px;text-align:center;font-size:11pt}
+  @media print{.aviso{display:none}}
+</style></head><body>
+<div class="aviso">Para guardarlo, elige <b>Guardar como PDF</b> en la ventana de imprimir.</div>
+<div class="portadilla"><div class="k">Catálogo</div><h1>Biblioteca</h1>
+<div class="c">${fmt(items.length)} volúmenes</div><div class="r"></div><div class="c" style="font-size:12pt">${fecha}</div></div>
+${secciones}
+<script>document.fonts.ready.then(function(){ setTimeout(function(){ window.print(); }, 400); });<\/script>
+</body></html>`;
+  const w = window.open("", "_blank");
+  if (!w){ alert("El navegador ha bloqueado la ventana. Permite las ventanas emergentes para esta web."); return; }
+  w.document.open(); w.document.write(html); w.document.close();
+};
+
+/* --- Copia de seguridad --- */
+$("btnExportar").onclick = () =>
+  descargar(`miestanteria-copia-${hoy()}.json`, JSON.stringify(items.map(limpio), null, 2), "application/json");
+
+$("btnImportar").onclick = () => $("ficheroImportar").click();
+$("ficheroImportar").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const datos = JSON.parse(await f.text());
+    if (!Array.isArray(datos)) throw new Error("Formato no válido");
+    if (!confirm(`Se añadirán ${fmt(datos.length)} entradas a la biblioteca. ¿Seguir?`)) return;
+    const col = collection(db, "users", usuario.uid, "items");
+    for (let i = 0; i < datos.length; i += 400){
+      const lote = writeBatch(db);
+      datos.slice(i, i+400).forEach(d => {
+        if (d && d.titulo) lote.set(doc(col), { ...limpio(d), creado: serverTimestamp(), actualizado: serverTimestamp() });
+      });
+      await lote.commit();
+    }
+    alert("Copia restaurada.");
+    atras();
+  } catch(err){ alert("No se pudo leer el archivo: " + err.message); }
+  e.target.value = "";
 };
 
 /* ---------------- Instalable (PWA) ---------------- */
