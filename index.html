@@ -66,6 +66,23 @@
   .acciones{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
   .acciones .btn{flex:1}
   .menu{display:flex;flex-direction:column;gap:10px}
+  /* Portadas */
+  .portada{width:56px;height:80px;object-fit:cover;border-radius:6px;border:1px solid var(--borde);
+           background:#f3ebde;flex:0 0 auto}
+  #fPortadaVista{display:block;max-width:160px;max-height:230px;margin:10px auto 0;border-radius:8px;
+                 border:1px solid var(--borde)}
+  .escanear{width:100%;font-size:20px;padding:16px}
+  .aviso{margin-top:10px;padding:10px 12px;border-radius:10px;font-size:16px}
+  .aviso.ok{background:#e3f3e9;color:var(--verde)}
+  .aviso.mal{background:#fde7e5;color:var(--rojo)}
+  .aviso.info{background:#fff1da;color:var(--ambar)}
+  /* Escáner */
+  #escaner{position:fixed;inset:0;background:#000;z-index:50;display:flex;flex-direction:column}
+  #escaner video{flex:1;width:100%;object-fit:cover}
+  #escaner .marco{position:absolute;left:10%;right:10%;top:38%;height:22%;border:4px solid #fff;
+                  border-radius:12px;box-shadow:0 0 0 9999px #0007;pointer-events:none}
+  #escaner .pie{position:absolute;left:0;right:0;bottom:0;padding:18px;text-align:center;color:#fff}
+  #escaner .pie p{margin:0 0 12px;font-size:18px}
 </style>
 </head>
 <body>
@@ -103,6 +120,15 @@
   <section id="vistaForm" class="tarjeta oculto">
     <h2 id="tituloForm" style="margin-top:0">Nuevo</h2>
 
+    <button class="btn escanear" id="btnEscanear">📷 Escanear código de barras</button>
+    <label for="fIsbn">ISBN / código de barras</label>
+    <div class="fila">
+      <div style="flex:2"><input id="fIsbn" inputmode="numeric" autocomplete="off" placeholder="978…"></div>
+      <div style="flex:1"><button class="btn sec ancho" id="btnBuscarIsbn">Buscar</button></div>
+    </div>
+    <div id="avisoBusqueda" class="aviso oculto"></div>
+    <img id="fPortadaVista" class="oculto" alt="Portada">
+
     <label for="fTipo">Tipo</label>
     <select id="fTipo">
       <option value="libro">📖 Libro</option>
@@ -117,8 +143,20 @@
     <label for="fAutor">Autor / Artista</label>
     <input id="fAutor" list="lstAutores" autocomplete="off">
 
+    <div class="fila">
+      <div>
+        <label for="fEditorial">Editorial / Sello</label>
+        <input id="fEditorial" autocomplete="off">
+      </div>
+      <div style="flex:0 0 32%">
+        <label for="fAnio">Año</label>
+        <input id="fAnio" inputmode="numeric" autocomplete="off">
+      </div>
+    </div>
+
     <label for="fGenero">Género</label>
     <input id="fGenero" list="lstGeneros" autocomplete="off" placeholder="Novela, jazz, historia…">
+    <input id="fPortada" type="hidden">
 
     <label for="fUbicacion">¿Dónde está?</label>
     <input id="fUbicacion" list="lstUbicaciones" autocomplete="off" placeholder="Salón – estantería 2, balda de arriba">
@@ -169,6 +207,16 @@
 </main>
 
 <button class="btn oculto" id="nuevo" aria-label="Añadir">+</button>
+
+<!-- ========== ESCÁNER ========== -->
+<div id="escaner" class="oculto">
+  <video id="video" playsinline muted></video>
+  <div class="marco"></div>
+  <div class="pie">
+    <p id="textoEscaner">Apunta al código de barras de la contraportada</p>
+    <button class="btn sec" id="btnCerrarEscaner">Cancelar</button>
+  </div>
+</div>
 
 <!-- Si algo falla, lo enseña en pantalla en vez de quedarse en blanco -->
 <div id="cargando" style="text-align:center;padding:40px;color:#6d6259">Cargando…</div>
@@ -301,7 +349,8 @@ function pintar(){
     if (filtro==="pendiente" && it.estado!=="pendiente") return false;
     if (["libro","cd","vinilo","otro"].includes(filtro) && it.tipo!==filtro) return false;
     if (!q) return true;
-    return norm([it.titulo,it.autor,it.genero,it.ubicacion,it.prestadoA,it.notas].join(" ")).includes(q);
+    return norm([it.titulo,it.autor,it.genero,it.ubicacion,it.prestadoA,it.notas,it.isbn,it.editorial,it.anio]
+                .join(" ")).includes(q);
   });
   lista.sort((a,b) => norm(a.titulo).localeCompare(norm(b.titulo), "es"));
 
@@ -325,8 +374,15 @@ function pintar(){
         <div class="donde"></div>
         <div class="etqs"></div>
       </div>`;
+    if (it.portada){
+      const img = document.createElement("img");
+      img.className = "portada"; img.loading = "lazy"; img.alt = ""; img.src = it.portada;
+      img.onerror = () => { img.replaceWith(Object.assign(document.createElement("div"),
+                              { className:"icono", textContent: ICONOS[it.tipo]||"📦" })); };
+      d.querySelector(".icono").replaceWith(img);
+    }
     d.querySelector("h3").textContent = it.titulo;
-    d.querySelector(".autor").textContent = [it.autor, it.genero].filter(Boolean).join(" · ");
+    d.querySelector(".autor").textContent = [it.autor, it.anio, it.genero].filter(Boolean).join(" · ");
     d.querySelector(".donde").textContent = it.ubicacion ? "📍 " + it.ubicacion : "📍 Sin ubicación";
     const etqs = d.querySelector(".etqs");
     if (it.prestadoA){
@@ -355,7 +411,8 @@ function rellenarSugerencias(){
 
 /* ---------------- Formulario ---------------- */
 const CAMPOS = { tipo:"fTipo", titulo:"fTitulo", autor:"fAutor", genero:"fGenero", ubicacion:"fUbicacion",
-                 estado:"fEstado", prestadoA:"fPrestado", fechaPrestamo:"fFechaPrestamo", notas:"fNotas" };
+                 estado:"fEstado", prestadoA:"fPrestado", fechaPrestamo:"fFechaPrestamo", notas:"fNotas",
+                 isbn:"fIsbn", editorial:"fEditorial", anio:"fAnio", portada:"fPortada" };
 
 function abrirForm(it){
   editando = it || null;
@@ -363,8 +420,9 @@ function abrirForm(it){
   Object.entries(CAMPOS).forEach(([k,id]) => $(id).value = it ? (it[k]||"") : "");
   if (!it) $("fTipo").value = ["libro","cd","vinilo","otro"].includes(filtro) ? filtro : "libro";
   $("btnBorrar").classList.toggle("oculto", !it);
+  $("avisoBusqueda").classList.add("oculto");
+  verPortada();
   mostrar("vistaForm");
-  if (!it) $("fTitulo").focus();
 }
 $("nuevo").onclick = () => abrirForm(null);
 $("btnCancelar").onclick = () => mostrar("vistaLista");
@@ -413,7 +471,8 @@ $("btnExportar").onclick = () =>
   descargar(`miestanteria-${hoy()}.json`, JSON.stringify(items.map(limpio), null, 2), "application/json");
 
 $("btnExportarCSV").onclick = () => {
-  const cab = ["Tipo","Título","Autor/Artista","Género","Ubicación","Estado","Prestado a","Fecha préstamo","Notas"];
+  const cab = ["Tipo","Título","Autor/Artista","Género","Ubicación","Estado","Prestado a","Fecha préstamo","Notas",
+               "ISBN/Código","Editorial/Sello","Año","Portada"];
   const esc = v => `"${(v||"").toString().replace(/"/g,'""')}"`;
   const filas = items.map(limpio).map(i => Object.keys(CAMPOS).map(k => esc(i[k])).join(";"));
   descargar(`miestanteria-${hoy()}.csv`, "﻿" + [cab.map(esc).join(";"), ...filas].join("\r\n"), "text/csv");
@@ -438,6 +497,194 @@ $("ficheroImportar").onchange = async e => {
     mostrar("vistaLista");
   } catch(err){ alert("No se pudo leer el archivo: " + err.message); }
   e.target.value = "";
+};
+
+/* ---------------- Portada en el formulario ---------------- */
+function verPortada(){
+  const url = $("fPortada").value, img = $("fPortadaVista");
+  img.classList.toggle("oculto", !url);
+  if (url) img.src = url; else img.removeAttribute("src");
+}
+$("fPortadaVista").onerror = () => $("fPortadaVista").classList.add("oculto");
+
+function aviso(clase, texto){
+  const a = $("avisoBusqueda");
+  a.className = "aviso " + clase; a.textContent = texto;
+}
+
+/* ---------------- Búsqueda de datos por código ---------------- */
+const limpiaCodigo = s => (s||"").toUpperCase().replace(/[^0-9X]/g, "");
+const esISBN = c => (c.length===13 && /^97[89]/.test(c)) || /^\d{9}[\dX]$/.test(c);
+const https = u => u ? u.replace(/^http:/, "https:").replace("&edge=curl", "") : "";
+
+// Comprueba que una imagen existe de verdad (algunas webs devuelven una imagen vacía)
+function probarImagen(url){
+  return new Promise(ok => {
+    if (!url) return ok(false);
+    const i = new Image();
+    i.onload = () => ok(i.naturalWidth > 10);
+    i.onerror = () => ok(false);
+    i.src = url;
+    setTimeout(() => ok(false), 8000);
+  });
+}
+async function pedirJSON(url){
+  const r = await fetch(url, { headers: { "Accept": "application/json" } });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return r.json();
+}
+
+async function buscarLibro(c){
+  // 1) Google Books (buena cobertura de libros en español)
+  try {
+    const g = await pedirJSON(`https://www.googleapis.com/books/v1/volumes?q=isbn:${c}`);
+    const v = g.items && g.items[0] && g.items[0].volumeInfo;
+    if (v){
+      let portada = https(v.imageLinks && (v.imageLinks.thumbnail || v.imageLinks.smallThumbnail));
+      if (!portada){
+        const ol = `https://covers.openlibrary.org/b/isbn/${c}-M.jpg?default=false`;
+        if (await probarImagen(ol)) portada = ol;
+      }
+      return { tipo:"libro", titulo: v.title + (v.subtitle ? ": " + v.subtitle : ""),
+               autor:(v.authors||[]).join(", "), editorial:v.publisher||"",
+               anio:(v.publishedDate||"").slice(0,4), genero:(v.categories||[])[0]||"", portada };
+    }
+  } catch(e){ console.warn("Google Books:", e); }
+  // 2) Open Library
+  try {
+    const o = await pedirJSON(`https://openlibrary.org/api/books?bibkeys=ISBN:${c}&format=json&jscmd=data`);
+    const v = o["ISBN:" + c];
+    if (v){
+      const anio = ((v.publish_date||"").match(/\d{4}/)||[""])[0];
+      return { tipo:"libro", titulo:v.title||"", autor:(v.authors||[]).map(a=>a.name).join(", "),
+               editorial:((v.publishers||[])[0]||{}).name||"", anio,
+               genero:"", portada: https(v.cover && (v.cover.medium || v.cover.large)) };
+    }
+  } catch(e){ console.warn("Open Library:", e); }
+  return null;
+}
+
+async function buscarDisco(c){
+  try {
+    const m = await pedirJSON(`https://musicbrainz.org/ws/2/release/?query=barcode:${c}&fmt=json&limit=1`);
+    const r = m.releases && m.releases[0];
+    if (!r) return null;
+    const autor = (r["artist-credit"]||[]).map(a => (a.name||(a.artist&&a.artist.name)||"") + (a.joinphrase||"")).join("");
+    const formato = ((r.media||[])[0]||{}).format || "";
+    const portadaUrl = `https://coverartarchive.org/release/${r.id}/front-250`;
+    return { tipo: /vinyl/i.test(formato) ? "vinilo" : (/cd/i.test(formato) ? "cd" : "otro"),
+             titulo:r.title||"", autor, anio:(r.date||"").slice(0,4),
+             editorial:(((r["label-info"]||[])[0]||{}).label||{}).name||"", genero:"",
+             portada: (await probarImagen(portadaUrl)) ? portadaUrl : "" };
+  } catch(e){ console.warn("MusicBrainz:", e); return null; }
+}
+
+async function buscarCodigo(){
+  const c = limpiaCodigo($("fIsbn").value);
+  $("fIsbn").value = c;
+  if (c.length < 8){ aviso("mal", "Escribe o escanea un código válido."); return; }
+
+  // ¿Ya lo tiene guardado?
+  const repe = items.find(i => i.isbn === c && (!editando || i.id !== editando.id));
+  if (repe){
+    aviso("info", `⚠ Ya lo tienes guardado: «${repe.titulo}»` + (repe.ubicacion ? ` — 📍 ${repe.ubicacion}` : "")
+                  + (repe.prestadoA ? ` (prestado a ${repe.prestadoA})` : ""));
+    return;
+  }
+
+  aviso("info", "Buscando datos…");
+  $("btnBuscarIsbn").disabled = true;
+  let datos;
+  try {
+    datos = esISBN(c) ? (await buscarLibro(c) || await buscarDisco(c))
+                      : (await buscarDisco(c) || await buscarLibro(c));
+  } finally { $("btnBuscarIsbn").disabled = false; }
+
+  if (!datos){ aviso("mal", "No he encontrado datos de este código. Rellénalo a mano."); $("fTitulo").focus(); return; }
+
+  $("fTipo").value = datos.tipo;
+  ["titulo","autor","editorial","anio","portada"].forEach(k => { if (datos[k]) $(CAMPOS[k]).value = datos[k]; });
+  if (datos.genero && !$("fGenero").value) $("fGenero").value = datos.genero;
+  verPortada();
+  aviso("ok", "✔ Datos encontrados. Revísalos, pon dónde está y pulsa Guardar.");
+  $("fUbicacion").focus();
+}
+$("btnBuscarIsbn").onclick = buscarCodigo;
+$("fIsbn").addEventListener("keydown", e => { if (e.key==="Enter") buscarCodigo(); });
+
+/* ---------------- Escáner con la cámara ---------------- */
+let flujo = null, controlesZX = null, bucle = null;
+
+function cargarZXing(){
+  if (window.ZXingBrowser) return Promise.resolve();
+  return new Promise((ok, mal) => {
+    const s = document.createElement("script");
+    s.src = "https://cdn.jsdelivr.net/npm/@zxing/browser@0.2.1";
+    s.onload = ok; s.onerror = () => mal(new Error("No se pudo cargar el lector"));
+    document.head.appendChild(s);
+  });
+}
+
+function cerrarEscaner(){
+  clearInterval(bucle); bucle = null;
+  if (controlesZX){ try { controlesZX.stop(); } catch(e){} controlesZX = null; }
+  if (flujo){ flujo.getTracks().forEach(t => t.stop()); flujo = null; }
+  $("video").srcObject = null;
+  $("escaner").classList.add("oculto");
+}
+$("btnCerrarEscaner").onclick = cerrarEscaner;
+
+function codigoLeido(texto){
+  cerrarEscaner();
+  if (navigator.vibrate) navigator.vibrate(150);
+  $("fIsbn").value = texto;
+  buscarCodigo();
+}
+
+$("btnEscanear").onclick = async () => {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    aviso("mal", "Este navegador no permite usar la cámara. Escribe el código a mano."); return;
+  }
+  $("textoEscaner").textContent = "Apunta al código de barras de la contraportada";
+  $("escaner").classList.remove("oculto");
+  const video = $("video");
+  const camara = { video: { facingMode: "environment", width:{ideal:1280}, height:{ideal:720} }, audio:false };
+  try {
+    let nativo = false;
+    if ("BarcodeDetector" in window){
+      const formatos = await BarcodeDetector.getSupportedFormats().catch(() => []);
+      nativo = formatos.includes("ean_13");
+    }
+    if (nativo){
+      // Lector del propio Android: rápido y sin descargar nada
+      const detector = new BarcodeDetector({ formats: ["ean_13","ean_8","upc_a","upc_e"] });
+      flujo = await navigator.mediaDevices.getUserMedia(camara);
+      video.srcObject = flujo; await video.play();
+      let ocupado = false;
+      bucle = setInterval(async () => {
+        if (ocupado || video.readyState < 2) return;
+        ocupado = true;
+        try {
+          const r = await detector.detect(video);
+          if (r.length) codigoLeido(r[0].rawValue);
+        } catch(e){} finally { ocupado = false; }
+      }, 250);
+    } else {
+      // iPhone y otros: lector ZXing
+      $("textoEscaner").textContent = "Preparando la cámara…";
+      await cargarZXing();
+      const lector = new ZXingBrowser.BrowserMultiFormatReader();
+      $("textoEscaner").textContent = "Apunta al código de barras de la contraportada";
+      controlesZX = await lector.decodeFromConstraints(camara, video, (res) => {
+        if (res) codigoLeido(res.getText());
+      });
+    }
+  } catch(e){
+    cerrarEscaner();
+    const permiso = e && (e.name==="NotAllowedError" || e.name==="SecurityError");
+    aviso("mal", permiso ? "No hay permiso para la cámara. Actívalo en los ajustes del navegador para esta web."
+                         : "No se pudo abrir la cámara: " + (e.message||e));
+  }
 };
 
 /* ---------------- Instalable (PWA) ---------------- */
