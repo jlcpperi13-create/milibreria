@@ -273,6 +273,7 @@
     <div id="ficha"></div>
     <div class="acciones">
       <button class="btn sec" id="btnFichaPrestar">Prestar</button>
+      <button class="btn sec" id="btnFichaTarjeta">Tarjeta</button>
       <button class="btn" id="btnFichaEditar">Editar</button>
     </div>
   </section>
@@ -293,6 +294,8 @@
     </div>
     <div id="avisoBusqueda" class="aviso oculto"></div>
     <img id="fPortadaVista" class="oculto" alt="Portada">
+    <button class="btn sec ancho" id="btnFoto" style="margin-top:14px">Hacer foto de la portada</button>
+    <input type="file" id="ficheroFoto" accept="image/*" capture="environment" class="oculto">
 
     <div class="separador"></div>
 
@@ -377,6 +380,7 @@
     <div class="menu">
       <div class="grupo">Descargar al ordenador</div>
       <button class="btn sec" id="btnExcel"><span class="txt">Hoja de Excel (.xlsx)<small>Toda la biblioteca, con filtros, lista para ordenar</small></span></button>
+      <button class="btn sec" id="btnTarjetas"><span class="txt">Tarjetas de archivo (15 × 9 cm)<small>Una tarjeta por libro de lo que estés viendo en la lista</small></span></button>
       <button class="btn sec" id="btnCatalogo"><span class="txt">Catálogo en PDF<small>Maquetado para imprimir o guardar, ordenado por autor</small></span></button>
       <div class="grupo">Copia de seguridad</div>
       <button class="btn sec" id="btnExportar"><span class="txt">Descargar copia<small>Archivo .json para restaurar la biblioteca</small></span></button>
@@ -848,6 +852,20 @@ $("btnBorrar").onclick = () => {
 };
 
 /* ---------------- Portada en el formulario ---------------- */
+$("btnFoto").onclick = () => $("ficheroFoto").click();
+$("ficheroFoto").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  try {
+    const bmp = await createImageBitmap(f);
+    const alto = Math.min(480, bmp.height), ancho = Math.round(bmp.width * alto / bmp.height);   // tamaño pequeño para no llenar la base de datos
+    const c = Object.assign(document.createElement("canvas"), { width: ancho, height: alto });
+    c.getContext("2d").drawImage(bmp, 0, 0, ancho, alto);
+    $("fPortada").value = c.toDataURL("image/jpeg", 0.72);
+    verPortada();
+    aviso("ok", "Foto puesta como portada. Pulsa Guardar para conservarla.");
+  } catch(err){ aviso("mal", "No se pudo usar la foto: " + err.message); }
+};
+
 function verPortada(){
   const url = $("fPortada").value, img = $("fPortadaVista");
   img.classList.toggle("oculto", !url);
@@ -1250,9 +1268,96 @@ $("btnCatalogo").onclick = () => {
 ${secciones}
 <script>document.fonts.ready.then(function(){ setTimeout(function(){ window.print(); }, 400); });<\/script>
 </body></html>`;
+  abrirImpresion(html);
+};
+
+function abrirImpresion(html){
   const w = window.open("", "_blank");
   if (!w){ alert("El navegador ha bloqueado la ventana. Permite las ventanas emergentes para esta web."); return; }
   w.document.open(); w.document.write(html); w.document.close();
+}
+
+/* --- Tarjetas de archivo de 15 × 9 cm --- */
+function htmlTarjetas(lista){
+  const e = escH;
+  const fila = (t, v) => v ? `<tr><th>${t}</th><td>${e(v)}</td></tr>` : "";
+  const tarjetas = lista.map(it => {
+    const musica = it.tipo==="cd" || it.tipo==="vinilo";
+    const portada = it.portada
+      ? `<img src="${e(it.portada)}" alt="" onerror="this.outerHTML='<div class=sinp>${e((it.titulo||'?').charAt(0).toUpperCase())}</div>'">`
+      : `<div class="sinp">${e((it.titulo||"?").charAt(0).toUpperCase())}</div>`;
+    return `<div class="tarjeta">
+      <div class="cab"><span>MiBiblioteca · ${e(TIPOS[it.tipo]||"")}</span><span class="ubi">${e(it.ubicacion||"")}</span></div>
+      <div class="cuerpo">
+        <div class="por">${portada}</div>
+        <div class="dat">
+          <div class="aut">${e(it.autor||"Anónimo")}</div>
+          <div class="tit">${e(it.titulo)}</div>
+          <table>
+            ${fila(musica ? "Sello" : "Editorial", [it.editorial, it.anio].filter(Boolean).join(", "))}
+            ${fila("Páginas", it.paginas)}
+            ${fila("Género", it.genero)}
+            ${fila(musica ? "Código" : "ISBN", it.isbn)}
+            ${fila("Idioma", IDIOMAS[it.idioma] || it.idioma)}
+          </table>
+        </div>
+      </div>
+      <table class="prest">
+        <tr><th>Prestado a</th><th>Fecha</th><th>Devuelto</th></tr>
+        <tr><td>${e(it.prestadoA||"")}</td><td>${e(it.fechaPrestamo ? new Date(it.fechaPrestamo).toLocaleDateString("es-ES") : "")}</td><td></td></tr>
+        <tr><td></td><td></td><td></td></tr>
+      </table>
+    </div>`;
+  }).join("");
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width">
+<title>Tarjetas de archivo</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  @page{size:150mm 90mm;margin:0}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#e9e7e2}
+  body{font-family:Inter,Arial,sans-serif;color:#111}
+  .tarjeta{width:150mm;height:90mm;background:#fff;padding:5mm 6mm;display:flex;flex-direction:column;
+           page-break-after:always;break-after:page;overflow:hidden;margin:6mm auto;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+  .cab{display:flex;justify-content:space-between;align-items:baseline;border-bottom:.4mm solid #111;padding-bottom:1.5mm;
+       font-size:6.5pt;letter-spacing:1.5pt;text-transform:uppercase;color:#555}
+  .cab .ubi{font-family:"Cormorant Garamond",Georgia,serif;font-size:11pt;letter-spacing:0;text-transform:none;color:#111;font-weight:600}
+  .cuerpo{display:flex;gap:5mm;padding-top:3mm;flex:1;min-height:0}
+  .por{flex:0 0 30mm}
+  .por img,.sinp{width:30mm;height:44mm;object-fit:cover;border:.2mm solid #bbb;display:block}
+  .sinp{display:flex;align-items:center;justify-content:center;font-family:"Cormorant Garamond",Georgia,serif;font-size:34pt;color:#999;background:#f4f2ee}
+  .dat{flex:1;min-width:0}
+  .aut{font-size:8.5pt;font-weight:500;text-transform:uppercase;letter-spacing:.6pt;color:#333}
+  .tit{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:17pt;line-height:1.05;margin:1mm 0 2.5mm;
+       display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .dat table{border-collapse:collapse;font-size:8pt;width:100%}
+  .dat th{text-align:left;font-weight:500;color:#888;font-size:6.5pt;letter-spacing:1pt;text-transform:uppercase;
+          padding:.7mm 3mm .7mm 0;white-space:nowrap;vertical-align:top;width:20mm}
+  .dat td{padding:.7mm 0;border-bottom:.15mm dotted #ccc}
+  .prest{width:100%;border-collapse:collapse;font-size:7.5pt;margin-top:2mm}
+  .prest th{font-weight:500;font-size:6pt;letter-spacing:1pt;text-transform:uppercase;color:#888;text-align:left;
+            border-bottom:.2mm solid #999;padding:.5mm 1mm}
+  .prest td{height:5mm;border-bottom:.2mm solid #ccc;padding:0 1mm}
+  .prest th:first-child,.prest td:first-child{width:55%}
+  .aviso{font-family:Inter,sans-serif;background:#111;color:#fff;padding:12px 16px;text-align:center;font-size:15px}
+  @media print{ html,body{background:#fff} .tarjeta{margin:0;box-shadow:none} .aviso{display:none} }
+</style></head><body>
+<div class="aviso">${lista.length===1 ? "Tarjeta" : lista.length + " tarjetas"} de 15 × 9 cm. En la ventana de imprimir elige <b>Guardar como PDF</b> o tu impresora.</div>
+${tarjetas}
+<script>
+  Promise.all([document.fonts.ready].concat([].slice.call(document.images).map(function(i){
+    return i.complete ? 0 : new Promise(function(ok){ i.onload = i.onerror = ok; });
+  }))).then(function(){ setTimeout(function(){ window.print(); }, 400); });
+<\/script></body></html>`;
+}
+$("btnFichaTarjeta").onclick = () => {
+  const it = items.find(i => i.id===fichaId); if (it) abrirImpresion(htmlTarjetas([it]));
+};
+$("btnTarjetas").onclick = () => {
+  const lista = filtrados();
+  if (!lista.length){ alert("No hay nada en la lista que se está viendo."); return; }
+  if (lista.length > 1 && !confirm(`Se van a preparar ${fmt(lista.length)} tarjetas (las de la lista que estabas viendo). ¿Seguir?`)) return;
+  abrirImpresion(htmlTarjetas(lista));
 };
 
 /* --- Copia de seguridad --- */
