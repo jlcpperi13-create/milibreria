@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d0d0e">
-<title>MiEstantería</title>
+<title>MiBiblioteca</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="MiEstantería">
+<meta name="apple-mobile-web-app-title" content="MiBiblioteca">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -203,8 +203,8 @@
 <header>
   <div class="cab">
     <div>
-      <div class="marca">Mi<span>Estantería</span></div>
-      <div class="lema">Biblioteca personal</div>
+      <div class="marca">Mi<span>Biblioteca</span></div>
+      <div class="lema">Libros · Discos · Música</div>
     </div>
     <button id="btnMenu" class="btn-cab oculto">Menú</button>
   </div>
@@ -213,8 +213,8 @@
 <main>
   <!-- ========== LOGIN ========== -->
   <section id="login" class="oculto">
-    <div class="marca">Mi<span>Estantería</span></div>
-    <div class="lema">Biblioteca personal</div>
+    <div class="marca">Mi<span>Biblioteca</span></div>
+    <div class="lema">Libros · Discos · Música</div>
     <div class="panel">
       <h2 class="titulo-seccion" id="tituloLogin">Entrar</h2>
       <label for="email">Correo</label>
@@ -590,7 +590,7 @@ function pintar(){
   if (!lista.length){
     cont.innerHTML = items.length
       ? `<div class="vacio">Nada coincide con la búsqueda.</div>`
-      : `<div class="vacio"><div class="titulo-seccion">La estantería está vacía</div>Pulsa <b style="color:var(--champan)">+</b> para añadir el primer libro o disco.</div>`;
+      : `<div class="vacio"><div class="titulo-seccion">La biblioteca está vacía</div>Pulsa <b style="color:var(--champan)">+</b> para añadir el primer libro o disco.</div>`;
     $("masResultados").classList.add("oculto");
     return;
   }
@@ -1055,7 +1055,7 @@ $("btnExcel").onclick = async () => {
     });
     const prest = todos.filter(i => i.prestadoA);
     if (prest.length) XLSX.utils.book_append_sheet(wb, hoja(prest.map(fila)), "Prestados");
-    XLSX.writeFile(wb, `MiEstanteria ${hoy()}.xlsx`);
+    XLSX.writeFile(wb, `MiBiblioteca ${hoy()}.xlsx`);
   } catch(e){ alert("No se pudo crear el Excel: " + e.message); }
   b.disabled = false;
 };
@@ -1119,7 +1119,7 @@ ${secciones}
 
 /* --- Copia de seguridad --- */
 $("btnExportar").onclick = () =>
-  descargar(`miestanteria-copia-${hoy()}.json`, JSON.stringify(items.map(limpio), null, 2), "application/json");
+  descargar(`mibiblioteca-copia-${hoy()}.json`, JSON.stringify(items.map(limpio), null, 2), "application/json");
 
 $("btnImportar").onclick = () => $("ficheroImportar").click();
 $("ficheroImportar").onchange = async e => {
