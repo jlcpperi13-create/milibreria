@@ -144,6 +144,14 @@
   .aviso.info{color:var(--ambar);border-color:#5b4a2b;background:#1b1710}
   #fPortadaVista{display:block;max-width:170px;max-height:250px;margin:22px auto 0;border-radius:4px;
                  box-shadow:0 14px 34px rgba(0,0,0,.7), inset 0 0 0 1px rgba(255,255,255,.06)}
+  .opciones-tit{color:var(--suave);font-size:15px;margin:14px 0 8px}
+  .opcion{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:var(--capa2);color:var(--texto);
+          border:1px solid var(--linea);border-radius:12px;padding:10px;margin-bottom:8px;font:400 15px var(--sans);cursor:pointer}
+  .opcion:hover{border-color:var(--champan)}
+  .opcion img,.opcion .sinfoto{width:46px;height:68px;object-fit:cover;border-radius:3px;flex:0 0 auto;background:#26262a}
+  .opcion b{font-family:var(--serif);font-size:19px;font-weight:600}
+  .opcion span{color:var(--suave)}
+  .opcion span b{color:var(--texto)}
   .separador{height:1px;background:var(--linea);margin:28px 0 6px}
 
   /* ---------- Ficha ---------- */
@@ -297,7 +305,11 @@
     </select>
 
     <label for="fTitulo">Título *</label>
-    <input id="fTitulo" autocomplete="off">
+    <div class="fila">
+      <div style="flex:2"><input id="fTitulo" autocomplete="off"></div>
+      <div style="flex:1"><button class="btn sec ancho" id="btnBuscarTitulo" style="padding:13px 10px">Buscar por título</button></div>
+    </div>
+    <div id="opcionesTitulo"></div>
 
     <label for="fAutor">Autor / Artista</label>
     <input id="fAutor" list="lstAutores" autocomplete="off">
@@ -797,6 +809,7 @@ function abrirForm(it){
   if (!it) $("fTipo").value = filtro==="disco" ? "cd" : (TIPOS[filtro] ? filtro : "libro");
   $("btnBorrar").classList.toggle("oculto", !it);
   $("avisoBusqueda").classList.add("oculto");
+  $("opcionesTitulo").innerHTML = "";
   verPortada();
   irA("vistaForm");
 }
@@ -864,37 +877,102 @@ async function pedirJSON(url){
   return r.json();
 }
 
+// Convierte un resultado de Google Books en los datos de la ficha
+function datosGoogle(v){
+  return { tipo:"libro", titulo: (v.title||"") + (v.subtitle ? ": " + v.subtitle : ""),
+           autor:(v.authors||[]).join(", "), editorial:v.publisher||"",
+           anio:(v.publishedDate||"").slice(0,4), genero:(v.categories||[])[0]||"",
+           portada: https(v.imageLinks && (v.imageLinks.thumbnail || v.imageLinks.smallThumbnail)),
+           descripcion: sinEtiquetas(v.description), paginas: v.pageCount ? String(v.pageCount) : "",
+           idioma: v.language||"",
+           isbnEd: ((v.industryIdentifiers||[]).find(x => x.type==="ISBN_13")||{}).identifier || "" };
+}
+let googleSaturado = false;
+async function google(q, max){
+  try {
+    const r = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${q}&maxResults=${max||1}`);
+    if (r.status===429 || r.status===403){ googleSaturado = true; return []; }
+    if (!r.ok) return [];
+    const g = await r.json();
+    return (g.items||[]).map(i => i.volumeInfo).filter(Boolean);
+  } catch(e){ console.warn("Google Books:", e); return []; }
+}
+
 async function buscarLibro(c){
-  try {   // 1) Google Books
-    const g = await pedirJSON(`https://www.googleapis.com/books/v1/volumes?q=isbn:${c}`);
-    const v = g.items && g.items[0] && g.items[0].volumeInfo;
-    if (v){
-      let portada = https(v.imageLinks && (v.imageLinks.thumbnail || v.imageLinks.smallThumbnail));
-      if (!portada){
-        const ol = `https://covers.openlibrary.org/b/isbn/${c}-M.jpg?default=false`;
-        if (await probarImagen(ol)) portada = ol;
-      }
-      return { tipo:"libro", titulo: v.title + (v.subtitle ? ": " + v.subtitle : ""),
-               autor:(v.authors||[]).join(", "), editorial:v.publisher||"",
-               anio:(v.publishedDate||"").slice(0,4), genero:(v.categories||[])[0]||"", portada,
-               descripcion: sinEtiquetas(v.description), paginas: v.pageCount ? String(v.pageCount) : "",
-               idioma: v.language||"" };
+  googleSaturado = false;
+  // 1) Google Books por ISBN, y 2) por el número suelto (encuentra algunas ediciones que la 1 no ve)
+  let v = (await google(`isbn:${c}`))[0] || (await google(c))[0];
+  if (v){
+    const d = datosGoogle(v);
+    if (!d.portada){
+      const ol = `https://covers.openlibrary.org/b/isbn/${c}-M.jpg?default=false`;
+      if (await probarImagen(ol)) d.portada = ol;
     }
-  } catch(e){ console.warn("Google Books:", e); }
-  try {   // 2) Open Library
+    return d;
+  }
+  // 3) Open Library (ficha completa)
+  try {
     const o = await pedirJSON(`https://openlibrary.org/api/books?bibkeys=ISBN:${c}&format=json&jscmd=data`);
-    const v = o["ISBN:" + c];
-    if (v){
-      const anio = ((v.publish_date||"").match(/\d{4}/)||[""])[0];
-      return { tipo:"libro", titulo:v.title||"", autor:(v.authors||[]).map(a=>a.name).join(", "),
-               editorial:((v.publishers||[])[0]||{}).name||"", anio,
-               genero:"", portada: https(v.cover && (v.cover.medium || v.cover.large)),
-               descripcion: sinEtiquetas(v.excerpts && v.excerpts[0] && v.excerpts[0].text),
-               paginas: v.number_of_pages ? String(v.number_of_pages) : "", idioma:"" };
+    const x = o["ISBN:" + c];
+    if (x){
+      const anio = ((x.publish_date||"").match(/\d{4}/)||[""])[0];
+      return { tipo:"libro", titulo:x.title||"", autor:(x.authors||[]).map(a=>a.name).join(", "),
+               editorial:((x.publishers||[])[0]||{}).name||"", anio,
+               genero:"", portada: https(x.cover && (x.cover.medium || x.cover.large)),
+               descripcion: sinEtiquetas(x.excerpts && x.excerpts[0] && x.excerpts[0].text),
+               paginas: x.number_of_pages ? String(x.number_of_pages) : "", idioma:"" };
     }
   } catch(e){ console.warn("Open Library:", e); }
+  // 4) Buscador de Open Library
+  try {
+    const o = await pedirJSON(`https://openlibrary.org/search.json?isbn=${c}&limit=1&fields=title,author_name,publisher,first_publish_year,cover_i,number_of_pages_median`);
+    const x = o.docs && o.docs[0];
+    if (x) return { tipo:"libro", titulo:x.title||"", autor:(x.author_name||[]).join(", "),
+                    editorial:(x.publisher||[])[0]||"", anio: x.first_publish_year ? String(x.first_publish_year) : "",
+                    genero:"", portada: x.cover_i ? `https://covers.openlibrary.org/b/id/${x.cover_i}-M.jpg` : "",
+                    descripcion:"", paginas: x.number_of_pages_median ? String(x.number_of_pages_median) : "", idioma:"" };
+  } catch(e){ console.warn("Open Library búsqueda:", e); }
   return null;
 }
+
+/* ---------------- Buscar por título (cuando el código no aparece) ---------------- */
+function rellenar(datos){
+  $("fTipo").value = datos.tipo;
+  ["titulo","autor","editorial","anio","portada","paginas","idioma","descripcion"]
+    .forEach(k => { if (datos[k]) $(CAMPOS[k]).value = datos[k]; });
+  if (datos.genero && !$("fGenero").value) $("fGenero").value = datos.genero;
+  if (datos.isbnEd && !$("fIsbn").value) $("fIsbn").value = datos.isbnEd;
+  verPortada();
+}
+$("btnBuscarTitulo").onclick = async () => {
+  const t = $("fTitulo").value.trim(), a = $("fAutor").value.trim();
+  const caja = $("opcionesTitulo");
+  if (!t){ caja.innerHTML = `<div class="aviso mal">Escribe primero el título (y si quieres, el autor).</div>`; $("fTitulo").focus(); return; }
+  caja.innerHTML = `<div class="aviso info">Buscando «${escH(t)}»…</div>`;
+  googleSaturado = false;
+  const q = `intitle:${encodeURIComponent(t)}` + (a ? `+inauthor:${encodeURIComponent(a)}` : "");
+  let res = await google(q, 8);
+  if (!res.length) res = await google(encodeURIComponent(t + (a ? " " + a : "")), 8);
+  if (!res.length){
+    caja.innerHTML = `<div class="aviso mal">${googleSaturado
+      ? "Google Books no responde ahora mismo (demasiadas búsquedas). Prueba dentro de un rato."
+      : "No he encontrado ese título. Revisa cómo está escrito o rellena los datos a mano."}</div>`;
+    return;
+  }
+  caja.innerHTML = `<div class="opciones-tit">Toca el que corresponda:</div>`;
+  res.map(datosGoogle).forEach(d => {
+    const b = document.createElement("button");
+    b.className = "opcion";
+    b.innerHTML = (d.portada ? `<img src="${escH(d.portada)}" alt="">` : `<div class="sinfoto"></div>`) +
+      `<span><b>${escH(d.titulo)}</b><br>${escH([d.autor, d.editorial, d.anio].filter(Boolean).join(" · "))}</span>`;
+    b.onclick = () => {
+      rellenar(d); caja.innerHTML = "";
+      aviso("ok", "Datos puestos. Revísalos, indica la ubicación y pulsa Guardar.");
+      $("avisoBusqueda").scrollIntoView({ behavior:"smooth", block:"center" });
+    };
+    caja.appendChild(b);
+  });
+};
 
 async function buscarDisco(c){
   try {
@@ -931,13 +1009,14 @@ async function buscarCodigo(){
                       : (await buscarDisco(c) || await buscarLibro(c));
   } finally { $("btnBuscarIsbn").disabled = false; }
 
-  if (!datos){ aviso("mal", "No he encontrado datos de este código. Rellénalo a mano."); $("fTitulo").focus(); return; }
+  if (!datos){
+    aviso("mal", googleSaturado
+      ? "Google Books no responde ahora mismo (demasiadas búsquedas). Prueba dentro de un rato, o escribe el título y pulsa «Buscar por título»."
+      : "Este código no aparece en las bases de datos (pasa con libros muy recientes o de editoriales pequeñas). Escribe el título y pulsa «Buscar por título».");
+    $("fTitulo").focus(); return;
+  }
 
-  $("fTipo").value = datos.tipo;
-  ["titulo","autor","editorial","anio","portada","paginas","idioma","descripcion"]
-    .forEach(k => { if (datos[k]) $(CAMPOS[k]).value = datos[k]; });
-  if (datos.genero && !$("fGenero").value) $("fGenero").value = datos.genero;
-  verPortada();
+  rellenar(datos);
   aviso("ok", "Datos encontrados. Revísalos, indica la ubicación y pulsa Guardar.");
 }
 $("btnBuscarIsbn").onclick = buscarCodigo;
