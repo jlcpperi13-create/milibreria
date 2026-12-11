@@ -1,7 +1,7 @@
 {
   "name": "MiBiblioteca",
   "short_name": "MiBiblioteca",
-  "description": "Archivador de libros, discos y música: dónde está cada uno y a quién se lo prestaste.",
+  "description": "Tu biblioteca personal: dónde está cada libro y a quién se lo prestaste.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",
