@@ -151,6 +151,13 @@
   .opcion span{color:var(--suave)}
   .opcion span b{color:var(--texto)}
   .separador{height:1px;background:var(--linea);margin:28px 0 6px}
+  /* Más contraste en el formulario de edición */
+  #vistaForm .subtitulo{color:#b3b0ab}
+  #vistaForm label{color:#e2e0db;font-weight:600}
+  #vistaForm input,#vistaForm select,#vistaForm textarea{background:#060607;border-color:#55555c;color:#fff}
+  #vistaForm input::placeholder,#vistaForm textarea::placeholder{color:#9a9792}
+  #vistaForm input:focus,#vistaForm select:focus,#vistaForm textarea:focus{border-color:var(--champan2);box-shadow:0 0 0 2px rgba(200,180,138,.25)}
+  #vistaForm .btn.sec{border-color:#5a5a61}
 
   /* ---------- Ficha ---------- */
   #vistaFicha{max-width:980px;margin:0 auto}
@@ -1226,6 +1233,23 @@ function abrirImpresion(html){
 }
 
 /* --- Tarjetas de archivo de 15 × 9 cm --- */
+// Artículos que se saltan al buscar la palabra principal del título (español, gallego, catalán, inglés, francés, italiano)
+const ARTICULOS = new Set(["el","la","los","las","lo","un","una","unos","unas","o","os","as","unha","unhas","uns",
+  "els","les","the","an","le","il","lo","gli","der","die","das"]);
+// Devuelve el título en HTML con la primera palabra principal dentro de <span class="clave">
+function tituloMarcado(t){
+  const partes = String(t||"").split(/(\s+)/);
+  const limpia = w => norm(w).replace(/^[^a-z0-9ñ]+|[^a-z0-9ñ]+$/g, "");
+  const palabras = partes.map((p,i) => ({p,i})).filter(x => x.p.trim());
+  if (!palabras.length) return "";
+  const elegida = palabras.find(x => !ARTICULOS.has(limpia(x.p))) || palabras[0];
+  return partes.map((p,i) => {
+    if (i !== elegida.i) return escH(p);
+    // separa signos de delante y detrás (¿ « " , : …) y apóstrofo de l' d' para marcar solo la palabra
+    const m = p.match(/^([^\p{L}\p{N}]*(?:[ldLD][’'])?)(.*?)([^\p{L}\p{N}]*)$/u) || ["",""+p,"",""];
+    return escH(m[1]) + `<span class="clave">${escH(m[2])}</span>` + escH(m[3]);
+  }).join("");
+}
 function htmlTarjetas(lista){
   const e = escH;
   const fila = (t, v) => v ? `<tr><th>${t}</th><td>${e(v)}</td></tr>` : "";
@@ -1239,7 +1263,7 @@ function htmlTarjetas(lista){
         <div class="por">${portada}</div>
         <div class="dat">
           <div class="aut">${e(it.autor||"Anónimo")}</div>
-          <div class="tit">${e(it.titulo)}</div>
+          <div class="tit">${tituloMarcado(it.titulo)}</div>
           <table>
             ${fila("Editorial", [it.editorial, it.anio].filter(Boolean).join(", "))}
             ${fila("Páginas", it.paginas)}
@@ -1274,8 +1298,9 @@ function htmlTarjetas(lista){
   .por img,.sinp{width:30mm;height:44mm;object-fit:cover;border:.2mm solid #bbb;display:block}
   .sinp{display:flex;align-items:center;justify-content:center;font-family:"Cormorant Garamond",Georgia,serif;font-size:34pt;color:#999;background:#f4f2ee}
   .dat{flex:1;min-width:0}
+  .tit .clave{color:#1f7a3e;font-weight:600}
   .aut{font-size:8.5pt;font-weight:500;text-transform:uppercase;letter-spacing:.6pt;color:#333}
-  .tit{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:17pt;line-height:1.05;margin:1mm 0 2.5mm;
+  .tit{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:19.5pt;line-height:1.05;margin:1mm 0 2.5mm;
        display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .dat table{border-collapse:collapse;font-size:8pt;width:100%}
   .dat th{text-align:left;font-weight:500;color:#888;font-size:6.5pt;letter-spacing:1pt;text-transform:uppercase;
