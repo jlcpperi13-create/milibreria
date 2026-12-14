@@ -378,12 +378,26 @@
     <div class="menu">
       <div class="grupo">Descargar al ordenador</div>
       <button class="btn sec" id="btnExcel"><span class="txt">Hoja de Excel (.xlsx)<small>Toda la biblioteca, con filtros, lista para ordenar</small></span></button>
-      <button class="btn sec" id="btnTarjetas"><span class="txt">Tarjetas de archivo (15 × 9 cm)<small>Una tarjeta por libro de lo que estés viendo en la lista</small></span></button>
+      <button class="btn sec" id="btnTarjetas"><span class="txt">Tarjetas de archivo (12 × 7 cm)<small>Una tarjeta por libro de lo que estés viendo en la lista</small></span></button>
       <button class="btn sec" id="btnCatalogo"><span class="txt">Catálogo en PDF<small>Maquetado para imprimir o guardar, ordenado por autor</small></span></button>
       <div class="grupo">Copia de seguridad</div>
       <button class="btn sec" id="btnExportar"><span class="txt">Descargar copia<small>Archivo .json para restaurar la biblioteca</small></span></button>
       <button class="btn sec" id="btnImportar"><span class="txt">Restaurar copia<small>Añade las entradas de un archivo .json</small></span></button>
       <input type="file" id="ficheroImportar" accept=".json" class="oculto">
+      <div class="grupo">Mi cuenta</div>
+      <button class="btn sec" id="btnCuenta"><span class="txt">Cambiar mi correo o contraseña<small>Pon tu propio acceso personal</small></span></button>
+      <div id="panelCuenta" class="oculto">
+        <label for="cActual">Contraseña actual</label>
+        <input id="cActual" type="password" autocomplete="current-password">
+        <label for="cCorreo">Correo de acceso</label>
+        <input id="cCorreo" type="email" autocomplete="email">
+        <label for="cPass1">Nueva contraseña <span style="text-transform:none;letter-spacing:0;color:var(--tenue)">(vacío si no la cambias)</span></label>
+        <input id="cPass1" type="password" autocomplete="new-password">
+        <label for="cPass2">Repite la nueva contraseña</label>
+        <input id="cPass2" type="password" autocomplete="new-password">
+        <div class="acciones"><button class="btn" id="btnCuentaGuardar">Guardar cambios</button></div>
+        <div class="error" id="msgCuenta"></div>
+      </div>
       <div class="acciones" style="margin-top:14px">
         <button class="btn sec" id="btnVolver">Volver</button>
         <button class="btn peligro" id="btnSalir">Cerrar sesión</button>
@@ -443,7 +457,8 @@ const firebaseConfig = {
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword,
-         createUserWithEmailAndPassword, sendPasswordResetEmail, signOut }
+         createUserWithEmailAndPassword, sendPasswordResetEmail, signOut,
+         EmailAuthProvider, reauthenticateWithCredential, updatePassword, verifyBeforeUpdateEmail }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { initializeFirestore, persistentLocalCache, collection, doc, addDoc,
          updateDoc, deleteDoc, onSnapshot, serverTimestamp, writeBatch }
@@ -451,6 +466,7 @@ import { initializeFirestore, persistentLocalCache, collection, doc, addDoc,
 
 const app  = initializeApp(firebaseConfig);
 const auth = getAuth(app);
+auth.languageCode = "es";   // los correos de Firebase (cambiar contraseña, confirmar correo) en español
 // Caché local: funciona sin cobertura y sincroniza al volver la conexión
 const db   = initializeFirestore(app, { localCache: persistentLocalCache() });
 
@@ -1129,6 +1145,47 @@ $("btnMenu").onclick = () => irA("vistaMenu");
 $("btnVolver").onclick = atras;
 $("btnSalir").onclick = () => signOut(auth);
 
+/* --- Mi cuenta: cambiar correo y contraseña --- */
+$("btnCuenta").onclick = () => {
+  const p = $("panelCuenta"), abrir = p.classList.contains("oculto");
+  p.classList.toggle("oculto", !abrir);
+  if (abrir){
+    $("cCorreo").value = usuario ? usuario.email : "";
+    ["cActual","cPass1","cPass2"].forEach(id => $(id).value = "");
+    $("msgCuenta").textContent = ""; $("cActual").focus();
+  }
+};
+function msgCuenta(texto, bien){ const m = $("msgCuenta"); m.textContent = texto; m.style.color = bien ? "var(--verde)" : "var(--rojo)"; }
+$("btnCuentaGuardar").onclick = async () => {
+  const actual = $("cActual").value, correo = $("cCorreo").value.trim(), p1 = $("cPass1").value, p2 = $("cPass2").value;
+  const cambiaCorreo = correo && correo.toLowerCase() !== (usuario.email||"").toLowerCase();
+  const cambiaPass = !!(p1 || p2);
+  if (!actual) return msgCuenta("Escribe tu contraseña actual (la de ahora).");
+  if (!cambiaCorreo && !cambiaPass) return msgCuenta("No has cambiado nada: escribe un correo nuevo o una contraseña nueva.");
+  if (cambiaPass && p1.length < 6) return msgCuenta("La contraseña nueva tiene que tener al menos 6 caracteres.");
+  if (cambiaPass && p1 !== p2) return msgCuenta("Las dos contraseñas nuevas no coinciden.");
+  const b = $("btnCuentaGuardar"); b.disabled = true; msgCuenta("Guardando…", true);
+  try {
+    // Firebase pide confirmar la contraseña actual antes de cambiar el acceso
+    await reauthenticateWithCredential(usuario, EmailAuthProvider.credential(usuario.email, actual));
+    const hechos = [];
+    if (cambiaPass){ await updatePassword(usuario, p1); hechos.push("Contraseña cambiada. Desde ahora entra con la nueva."); }
+    if (cambiaCorreo){
+      await verifyBeforeUpdateEmail(usuario, correo);
+      hechos.push(`Te hemos mandado un correo a ${correo}. Abre el enlace que trae para confirmar el cambio (mira también en spam). Hasta que lo confirmes, se sigue entrando con el correo de antes.`);
+    }
+    ["cActual","cPass1","cPass2"].forEach(id => $(id).value = "");
+    msgCuenta(hechos.join(" "), true);
+  } catch(e){
+    const c = e.code || "";
+    msgCuenta(c.includes("invalid-credential") || c.includes("wrong-password") ? "La contraseña actual no es correcta."
+            : c.includes("email-already-in-use") ? "Ese correo ya lo usa otra cuenta."
+            : c.includes("too-many-requests") ? "Demasiados intentos. Espera un rato y vuelve a probar."
+            : textoError(e));
+  }
+  b.disabled = false;
+};
+
 function descargar(nombre, contenido, tipo){
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([contenido], { type: tipo }));
@@ -1232,7 +1289,7 @@ function abrirImpresion(html){
   w.document.open(); w.document.write(html); w.document.close();
 }
 
-/* --- Tarjetas de archivo de 15 × 9 cm --- */
+/* --- Tarjetas de archivo de 12 × 7 cm (apaisadas) --- */
 // Artículos que se saltan al buscar la palabra principal del título (español, gallego, catalán, inglés, francés, italiano)
 const ARTICULOS = new Set(["el","la","los","las","lo","un","una","unos","unas","o","os","as","unha","unhas","uns",
   "els","les","the","an","le","il","lo","gli","der","die","das"]);
@@ -1284,37 +1341,39 @@ function htmlTarjetas(lista){
 <title>Tarjetas de archivo</title>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
 <style>
-  @page{size:150mm 90mm;margin:0}
+  @page{size:120mm 70mm;margin:0}
   *{box-sizing:border-box}
   html,body{margin:0;background:#e9e7e2}
   body{font-family:Inter,Arial,sans-serif;color:#111}
-  .tarjeta{width:150mm;height:90mm;background:#fff;padding:5mm 6mm;display:flex;flex-direction:column;
+  .tarjeta{width:120mm;height:70mm;background:#fff;padding:3.8mm 4.8mm;display:flex;flex-direction:column;
            page-break-after:always;break-after:page;overflow:hidden;margin:6mm auto;box-shadow:0 2px 10px rgba(0,0,0,.15)}
-  .cab{display:flex;justify-content:space-between;align-items:baseline;border-bottom:.4mm solid #111;padding-bottom:1.5mm;
-       font-size:6.5pt;letter-spacing:1.5pt;text-transform:uppercase;color:#555}
-  .cab .ubi{font-family:"Cormorant Garamond",Georgia,serif;font-size:11pt;letter-spacing:0;text-transform:none;color:#111;font-weight:600}
-  .cuerpo{display:flex;gap:5mm;padding-top:3mm;flex:1;min-height:0}
-  .por{flex:0 0 30mm}
-  .por img,.sinp{width:30mm;height:44mm;object-fit:cover;border:.2mm solid #bbb;display:block}
-  .sinp{display:flex;align-items:center;justify-content:center;font-family:"Cormorant Garamond",Georgia,serif;font-size:34pt;color:#999;background:#f4f2ee}
+  .cab{display:flex;justify-content:space-between;align-items:baseline;border-bottom:.35mm solid #111;padding-bottom:1.1mm;
+       font-size:5.2pt;letter-spacing:1.2pt;text-transform:uppercase;color:#555}
+  .cab .ubi{font-family:"Cormorant Garamond",Georgia,serif;font-size:9pt;letter-spacing:0;text-transform:none;color:#111;font-weight:600;
+            max-width:70%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cuerpo{display:flex;gap:4mm;padding-top:2.2mm;flex:1;min-height:0}
+  .por{flex:0 0 23mm}
+  .por img,.sinp{width:23mm;height:34mm;object-fit:cover;border:.2mm solid #bbb;display:block}
+  .sinp{display:flex;align-items:center;justify-content:center;font-family:"Cormorant Garamond",Georgia,serif;font-size:26pt;color:#999;background:#f4f2ee}
   .dat{flex:1;min-width:0}
   .tit .clave{color:#1f7a3e;font-weight:600}
-  .aut{font-size:8.5pt;font-weight:500;text-transform:uppercase;letter-spacing:.6pt;color:#333}
-  .tit{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:19.5pt;line-height:1.05;margin:1mm 0 2.5mm;
+  .aut{font-size:6.8pt;font-weight:500;text-transform:uppercase;letter-spacing:.5pt;color:#333;
+       white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tit{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:15.5pt;line-height:1.05;margin:.8mm 0 1.8mm;
        display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  .dat table{border-collapse:collapse;font-size:8pt;width:100%}
-  .dat th{text-align:left;font-weight:500;color:#888;font-size:6.5pt;letter-spacing:1pt;text-transform:uppercase;
-          padding:.7mm 3mm .7mm 0;white-space:nowrap;vertical-align:top;width:20mm}
-  .dat td{padding:.7mm 0;border-bottom:.15mm dotted #ccc}
-  .prest{width:100%;border-collapse:collapse;font-size:7.5pt;margin-top:2mm}
-  .prest th{font-weight:500;font-size:6pt;letter-spacing:1pt;text-transform:uppercase;color:#888;text-align:left;
-            border-bottom:.2mm solid #999;padding:.5mm 1mm}
-  .prest td{height:5mm;border-bottom:.2mm solid #ccc;padding:0 1mm}
+  .dat table{border-collapse:collapse;font-size:6.5pt;width:100%;table-layout:fixed}
+  .dat th{text-align:left;font-weight:500;color:#888;font-size:5.2pt;letter-spacing:.8pt;text-transform:uppercase;
+          padding:.5mm 2mm .5mm 0;white-space:nowrap;vertical-align:top;width:15mm}
+  .dat td{padding:.5mm 0;border-bottom:.15mm dotted #ccc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .prest{width:100%;border-collapse:collapse;font-size:6pt;margin-top:1.5mm}
+  .prest th{font-weight:500;font-size:4.8pt;letter-spacing:.8pt;text-transform:uppercase;color:#888;text-align:left;
+            border-bottom:.2mm solid #999;padding:.4mm 1mm}
+  .prest td{height:4mm;border-bottom:.2mm solid #ccc;padding:0 1mm}
   .prest th:first-child,.prest td:first-child{width:55%}
   .aviso{font-family:Inter,sans-serif;background:#111;color:#fff;padding:12px 16px;text-align:center;font-size:15px}
   @media print{ html,body{background:#fff} .tarjeta{margin:0;box-shadow:none} .aviso{display:none} }
 </style></head><body>
-<div class="aviso">${lista.length===1 ? "Tarjeta" : lista.length + " tarjetas"} de 15 × 9 cm. En la ventana de imprimir elige <b>Guardar como PDF</b> o tu impresora.</div>
+<div class="aviso">${lista.length===1 ? "Tarjeta" : lista.length + " tarjetas"} de 12 × 7 cm. En la ventana de imprimir elige <b>Guardar como PDF</b> o tu impresora.</div>
 ${tarjetas}
 <script>
   Promise.all([document.fonts.ready].concat([].slice.call(document.images).map(function(i){
